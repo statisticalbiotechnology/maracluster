@@ -33,6 +33,7 @@
 #include "Globals.h"
 #include "MSFileHandler.h"
 #include "MSClusterMerge.h"
+#include "PpmConsensusMerge.h"
 #include "ScanId.h"
 
 namespace maracluster {
@@ -47,6 +48,8 @@ class MSFileMerger : public MSFileHandler {
  public:
   static int mergeMethod_;
   static bool normalize_;
+  /** Build consensus spectra with PpmConsensusMerge instead of MSClusterMerge. */
+  static bool ppmConsensus_;
   static int maxMSFilePtrs_, maxSpectraPerFile_;
   static unsigned int maxConsensusSpectraPerFile_;
 
