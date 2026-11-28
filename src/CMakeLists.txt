@@ -64,7 +64,7 @@ else(FINGERPRINT_FILTER)
   set(BFM_SRC "")
 endif(FINGERPRINT_FILTER)
 
-add_library(maraclusterlibrary STATIC Globals.cpp SparseClustering.cpp SparsePoisonedClustering.cpp MatrixLoader.cpp PvalueCalculator.cpp PvalueFilterAndSort.cpp PeakDistribution.cpp BinSpectra.cpp BinAndRank.cpp PeakCounts.cpp ScanMergeInfoSet.cpp SpectrumFileList.cpp SpectrumHandler.cpp MSFileHandler.cpp MSFileExtractor.cpp MSFileMerger.cpp MZIntensityPair.cpp MSClusterMerge.cpp Option.cpp MyException.cpp ScanId.cpp PvalueTriplet.cpp ${BFM_SRC})
+add_library(maraclusterlibrary STATIC Globals.cpp SparseClustering.cpp SparsePoisonedClustering.cpp MatrixLoader.cpp PvalueCalculator.cpp PvalueFilterAndSort.cpp PeakDistribution.cpp BinSpectra.cpp BinAndRank.cpp PeakCounts.cpp ScanMergeInfoSet.cpp SpectrumFileList.cpp SpectrumHandler.cpp MSFileHandler.cpp MSFileExtractor.cpp MSFileMerger.cpp MZIntensityPair.cpp MSClusterMerge.cpp PpmConsensusMerge.cpp Option.cpp MyException.cpp ScanId.cpp PvalueTriplet.cpp ${BFM_SRC})
 
 add_library(batchlibrary STATIC MaRaCluster.cpp Pvalues.cpp PvalueVectors.cpp Spectra.cpp SpectrumClusters.cpp SpectrumFiles.cpp)
 

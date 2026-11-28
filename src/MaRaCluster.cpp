@@ -127,6 +127,18 @@ bool MaRaCluster::parseOptions(int argc, char **argv) {
       "minClusterSize",
       "Set the minimum size for a cluster for producing consensus spectra (default: 1).",
       "int");
+  cmd.defineOption(Option::NO_SHORT_OPT,
+      "consensusMethod",
+      "Tolerance scale for merging peaks into consensus spectra: \"thomson\" (default), the existing merge, which joins peaks within a fixed number of Thomson (MSClusterMerge, adapted from MS-Cluster), or \"ppm\", which groups peaks within a fixed number of ppm and never joins two peaks of the same spectrum. The latter suits high-resolution fragment spectra.",
+      "method");
+  cmd.defineOption(Option::NO_SHORT_OPT,
+      "consensusPpmSigma",
+      "Fragment m/z scatter between two spectra of a cluster, in ppm; peaks further apart than 4 of these start a new group. Only used with --consensusMethod ppm (default: 2.0).",
+      "double");
+  cmd.defineOption(Option::NO_SHORT_OPT,
+      "consensusMaxPeaks",
+      "Number of most intense peaks to keep in a consensus spectrum, 0 keeps all of them. Only used with --consensusMethod ppm (default: 160).",
+      "int");
   cmd.defineOption("S",
       "splitMassChargeStates",
       "Split mass charge states in spectrum output file into separate spectrum copies with the same peak list, as some formats (e.g. mgf) and software packages (e.g. MS-GF+) do not support multiple charge states for a single peak list (default: auto-detect from output file format).",
@@ -263,6 +275,27 @@ bool MaRaCluster::parseOptions(int argc, char **argv) {
   // file output option for maracluster consensus
   if (cmd.optionSet("specOut")) spectrumOutFN_ = cmd.options["specOut"];
   if (cmd.optionSet("minClusterSize")) minConsensusClusterSize_ = cmd.getInt("minClusterSize", 0, 100000);
+  if (cmd.optionSet("consensusMethod")) {
+    std::string consensusMethod = cmd.options["consensusMethod"];
+    if (consensusMethod == "ppm") {
+      MSFileMerger::ppmConsensus_ = true;
+    } else if (consensusMethod == "thomson" ||
+               consensusMethod == "mscluster") { /* kept as a synonym */
+      MSFileMerger::ppmConsensus_ = false;
+    } else {
+      std::cerr << "Error: unknown consensus method " << consensusMethod
+                << ", use \"thomson\" or \"ppm\"." << std::endl;
+      return false;
+    }
+  }
+  if (cmd.optionSet("consensusPpmSigma")) {
+    PpmConsensusMerge::ppmSigma_ = static_cast<float>(
+        cmd.getDouble("consensusPpmSigma", 0.01, 1000.0));
+  }
+  if (cmd.optionSet("consensusMaxPeaks")) {
+    PpmConsensusMerge::maxPeaks_ = static_cast<unsigned int>(
+        cmd.getInt("consensusMaxPeaks", 0, 100000));
+  }
   if (cmd.optionSet("splitMassChargeStates")) MSFileHandler::splitMassChargeStates_ = true;
   
   // file input option for maracluster search
@@ -1096,6 +1129,13 @@ int MaRaCluster::run() {
         std::cerr << "Consensus spectra unit tests succeeded" << std::endl;
       } else {
         std::cerr << "Consensus spectra unit tests failed" << std::endl;
+        ++failures;
+      }
+      
+      if (PpmConsensusMerge::mergeUnitTest()) {
+        std::cerr << "Ppm consensus spectra unit tests succeeded" << std::endl;
+      } else {
+        std::cerr << "Ppm consensus spectra unit tests failed" << std::endl;
         ++failures;
       }
       

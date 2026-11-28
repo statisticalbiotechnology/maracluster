@@ -42,6 +42,7 @@ unsigned int MSFileMerger::maxConsensusSpectraPerFile_ = 200000u; // search engi
 
 int MSFileMerger::mergeMethod_ = 10;
 bool MSFileMerger::normalize_ = true;
+bool MSFileMerger::ppmConsensus_ = false;
 
 void MSFileMerger::parseClusterFileForMerge(const std::string& clusterFile,
     const size_t minClusterSize) {
@@ -88,6 +89,7 @@ void MSFileMerger::mergeAllSpectra(const std::string& spectrumInFN) {
   SpectrumListPtr sl = msd.run.spectrumListPtr;
 
   MSClusterMerge::init();
+  PpmConsensusMerge::init();
 
   std::vector<SpectrumPtr> spectra;
   for (unsigned int j = 0; j < sl->size(); ++j) {
@@ -113,6 +115,7 @@ void MSFileMerger::mergeSpectraSetMSCluster(
     std::vector<SpectrumPtr>& spectra,
     ScanId scanId, SpectrumListSimplePtr mergedSpectra) {
   std::vector< std::vector<BinnedMZIntensityPair> > cluster;
+  std::vector< std::vector<MZIntensityPair> > rawCluster;
   std::vector<MassChargeCandidate> allMccs;
   bool first = true;
   SpectrumPtr consensusSpec;
@@ -130,15 +133,24 @@ void MSFileMerger::mergeSpectraSetMSCluster(
     SpectrumHandler::getMZIntensityPairs(s, mziPairs);
     if (normalize_) SpectrumHandler::normalizeIntensitiesMSCluster(mziPairs);
 
-    std::vector<BinnedMZIntensityPair> binnedMziPairs;
-    MSClusterMerge::binMZIntensityPairs(mziPairs, binnedMziPairs);
-    cluster.push_back(binnedMziPairs);
+    if (ppmConsensus_) {
+      /* the ppm merge works on the peaks as measured: binning here would
+         apply the very within-spectrum join it exists to avoid */
+      rawCluster.push_back(mziPairs);
+    } else {
+      std::vector<BinnedMZIntensityPair> binnedMziPairs;
+      MSClusterMerge::binMZIntensityPairs(mziPairs, binnedMziPairs);
+      cluster.push_back(binnedMziPairs);
+    }
   }
-  std::vector<BinnedMZIntensityPair> mergedMziPairs;
-  MSClusterMerge::merge(cluster, mergedMziPairs);
-
   std::vector<MZIntensityPair> mziPairs;
-  MSClusterMerge::unbinMZIntensityPairs(mergedMziPairs, mziPairs);
+  if (ppmConsensus_) {
+    PpmConsensusMerge::merge(rawCluster, mziPairs);
+  } else {
+    std::vector<BinnedMZIntensityPair> mergedMziPairs;
+    MSClusterMerge::merge(cluster, mergedMziPairs);
+    MSClusterMerge::unbinMZIntensityPairs(mergedMziPairs, mziPairs);
+  }
 
   SpectrumHandler::setMZIntensityPairs(consensusSpec, mziPairs);
 
@@ -181,6 +193,7 @@ void MSFileMerger::mergeSpectraSmall() {
 
   std::map<std::string, MSDataPtr> msDataPtrs;
   MSClusterMerge::init();
+  PpmConsensusMerge::init();
 
   std::sort(combineSets_.begin(), combineSets_.end(), ScanMergeInfoSet::lowerScannr);
 
@@ -347,6 +360,7 @@ void MSFileMerger::splitSpecFilesByConsensusSpec(
 
 void MSFileMerger::mergeSplitSpecFiles() {
   MSClusterMerge::init();
+  PpmConsensusMerge::init();
 
   SpectrumListSimplePtr mergedSpectra(new SpectrumListSimple);
 
