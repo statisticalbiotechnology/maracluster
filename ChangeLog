@@ -1,3 +1,10 @@
+v1.05
+* Added ppm-scale consensus merge as an option: --consensusMethod ppm, tuned with --consensusPpmSigma and --consensusMaxPeaks (#35)
+* Fixed segmentation fault in poisoned clustering
+* Build against ProteoWizard 3.0.26272 from GitHub source and link against zstd (#36)
+* Force CMake to use boost in tools folder (#24)
+* Fixed GH action builds, including Windows builds with Visual Studio 2026
+
 v1.04.1
 * Updated all GH action builds to recent OS versions
 * Fixed missing source file pointers in merged files (#25)
