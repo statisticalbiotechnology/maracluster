@@ -33,6 +33,20 @@ _pwiz_find_library(PWIZ_UTILITY_MINIXML_LIBRARY pwiz_utility_minimxml)
 _pwiz_find_library(PWIZ_DATA_MSDATA_VERSION_LIBRARY pwiz_data_msdata_version)
 _pwiz_find_library(PWIZ_SHA1_LIBRARY SHA1)
 
+# Current ProteoWizard compresses binary data with zstd, so
+# pwiz_data_msdata_core references ZSTD_compress, ZSTD_getErrorCode and
+# friends; without the library the link fails with undefined references.
+# Releases older than that do not build it at all, so it is optional, and it
+# is appended after the libraries that need it, which is what a single-pass
+# linker requires.
+find_library(ZSTD_LIBRARY NAMES zstd)
+mark_as_advanced(ZSTD_LIBRARY)
+if(ZSTD_LIBRARY)
+  list(APPEND PWIZ_LIBRARIES ${ZSTD_LIBRARY})
+else()
+  message(STATUS "zstd library not found; assuming a ProteoWizard that does not use it")
+endif()
+
 #/home/matthew/build-32bit/tools/proteowizard/lib/baf2sql_c.dll
 #/home/matthew/build-32bit/tools/proteowizard/lib/cdt.dll
 #/home/matthew/build-32bit/tools/proteowizard/lib/MassLynxRaw.dll

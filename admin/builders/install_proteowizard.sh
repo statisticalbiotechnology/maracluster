@@ -78,6 +78,13 @@ for component in system thread chrono regex filesystem iostreams program_options
   ln -s -f $(ls ../lib/libboost_${component}-*.a | head -n1) ../lib/libboost_${component}.a
 done
 
+# zstd needs the same treatment. Current ProteoWizard compresses binary data
+# with it, so libpwiz_data_msdata_core references ZSTD_compress and friends,
+# while bjam names its output libzstd-gcc11-mt-s.a and -lzstd finds nothing.
+if ls ../lib/libzstd-*.a > /dev/null 2>&1; then
+  ln -s -f $(ls ../lib/libzstd-*.a | head -n1) ../lib/libzstd.a
+fi
+
 # copy the boost::asio and boost::unordered library, which are not included by the ProteoWizard boost tar but are needed for maracluster
 cd ${tools_dir}
 wget --no-verbose --no-check-certificate https://sourceforge.net/projects/asio/files/asio/1.18.2%20%28Stable%29/boost_asio_1_18_2.tar.gz/download -O boost_asio.tar.gz
