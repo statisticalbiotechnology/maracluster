@@ -29,8 +29,8 @@ fi
 
 rm -f $build_dir/{maracluster,maracluster-gui}/mar*.rpm
 
-sudo dnf install -y gcc gcc-c++ rpm-build cmake git rsync
-CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
+sudo dnf install -y gcc gcc-c++ rpm-build git rsync
+CMAKE_BINARY=$(${src_dir}/maracluster/admin/builders/install_cmake.sh ${build_dir}/tools) || exit 1
 
 mkdir -p ${build_dir}/tools
 cd ${build_dir}/tools

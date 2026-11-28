@@ -29,8 +29,8 @@ fi
 
 rm -f $build_dir/{maracluster,maracluster-gui}/mar*.rpm
 
-sudo dnf install -y gcc gcc-c++ rpm-build cmake rsync git
-CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
+sudo dnf install -y gcc gcc-c++ rpm-build rsync git
+CMAKE_BINARY=$(${src_dir}/maracluster/admin/builders/install_cmake.sh ${build_dir}/tools) || exit 1
 
 mkdir -p ${build_dir}/tools
 cd ${build_dir}/tools
@@ -64,13 +64,6 @@ if [ "$no_gui" != true ] ; then
   
   sudo dnf install -y mesa-libGL-devel libicu-devel freetype-devel
   ${pre} source ${src_dir}/maracluster/admin/builders/install_qt.sh ${build_dir}/tools
-  
-  # the child process in devtoolset-7 does not export the CMAKE_BINARY variable from install_qt.sh, so set it again to be safe
-  function version_lt() { test "$(echo "$@" | tr " " "\n" | (sort -rV || gsort -rV) | head -n 1)" != "$1"; }
-
-  if version_lt $(cmake --version | head -n1 | cut -f3 -d ' ') "3.5"; then
-    CMAKE_BINARY=${build_dir}/tools/bin/cmake
-  fi
 fi
 
 mkdir -p $build_dir/maracluster

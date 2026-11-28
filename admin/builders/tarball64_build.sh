@@ -31,8 +31,8 @@ rm -f $build_dir/{maracluster,maracluster-gui}/mar*.tar.gz
 
 sudo apt-get update;
 sudo apt-get upgrade;
-sudo apt-get -y install g++ make cmake git rsync
-CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
+sudo apt-get -y install g++ make git rsync
+CMAKE_BINARY=$(${src_dir}/maracluster/admin/builders/install_cmake.sh ${build_dir}/tools) || exit 1
 
 mkdir -p ${build_dir}/tools
 cd ${build_dir}/tools

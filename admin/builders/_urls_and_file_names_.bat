@@ -7,7 +7,7 @@ set ZIP_BASE=7zip
 set ZIP_URL=https://sourceforge.net/projects/sevenzip/files/7-Zip/24.09/7z2409.exe/download
 
 ::: CMake
-set CMAKE_VERSION=4.4.5
+set CMAKE_VERSION=4.5.1
 set CMAKE_BASE=cmake-%CMAKE_VERSION%-windows-x86_64
 set CMAKE_URL=https://github.com/Kitware/CMake/releases/download/v%CMAKE_VERSION%/%CMAKE_BASE%.zip
 
