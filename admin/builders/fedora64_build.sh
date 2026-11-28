@@ -29,7 +29,7 @@ fi
 
 rm -f $build_dir/{maracluster,maracluster-gui}/mar*.rpm
 
-sudo dnf install -y gcc gcc-c++ rpm-build cmake
+sudo dnf install -y gcc gcc-c++ rpm-build cmake git rsync
 CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
 
 mkdir -p ${build_dir}/tools

@@ -3,23 +3,34 @@ tools_dir=$1
 # change directory to the <build_dir>/tools directory
 cd ${tools_dir}
 
-echo "Download source code for ProteoWizard from their TeamCity server"
-wget --no-check-certificate --no-verbose -O bt81.xml https://proteowizard.sourceforge.io/releases/bt81.xml
-# without-tv: without tests and vendor reader
-# the bt81.xml is formatted to contain all content on a single line, so we use a regex that matches the filename until .tar.bz2 but before the closing xml tag ("[^<]*")
-read BUILD_ID FILE_NAME < <(sed -n 's/.*id:\([0-9]*\)\/artifacts\/content\/\(pwiz-src-without-tv-[^<]*\.tar\.bz2\).*/\1 \2/p' bt81.xml)
+# ProteoWizard no longer publishes source tarballs (the TeamCity bt81 configuration), so we
+# check out a pinned commit from GitHub instead. Only the directories needed to build the
+# libraries below are checked out; pwiz_aux and pwiz_tools are skipped by Jamroot.jam if absent.
+PWIZ_COMMIT=10aac2d94868c4dc83f9ae5ac349a6970dc976af # monthly release 2026-09-29, version 3.0.26272 (latest 3.x)
 
-if [ ! -f ${tools_dir}/${FILE_NAME} ]; then
-  wget --no-check-certificate --no-verbose -O ${FILE_NAME} https://mc-tca-01.s3.us-west-2.amazonaws.com/ProteoWizard/bt81/${BUILD_ID}/${FILE_NAME}
-
+if [ ! -f proteowizard/Jamroot.jam ]; then
+  echo "Download source code for ProteoWizard from GitHub"
+  rm -rf proteowizard
   mkdir proteowizard
-  tar xf ${FILE_NAME} --directory proteowizard  
+  cd proteowizard
+  git init -q
+  git remote add origin https://github.com/ProteoWizard/pwiz.git
+  git fetch -q --depth 1 --filter=blob:none origin ${PWIZ_COMMIT}
+  git sparse-checkout set libraries pwiz scripts
+  git checkout -q FETCH_HEAD
+  cd ${tools_dir}
 fi
 
 cd proteowizard
 
 # undo position independent code fix introduced here: https://github.com/ProteoWizard/pwiz/pull/1980
 sed -i.bak 's/ -no-pie -fno-pie//g' Jamroot.jam
+
+# zstd (needed since ProteoWizard 3.0.26xxx) cannot be requested as /ext/zstd//zstd on the
+# command line, as bjam parses the trailing "zstd" as a feature value, so we add an alias for it
+if ! grep -q "alias zstd_library" Jamroot.jam; then
+  printf '\nalias zstd_library : /ext/zstd//zstd ;\nexplicit zstd_library ;\n' >> Jamroot.jam
+fi
 
 echo "Building ProteoWizard and Boost, this may take some time.."
 
@@ -33,12 +44,14 @@ echo "Building ProteoWizard and Boost, this may take some time.."
                 pwiz/data/msdata//pwiz_data_msdata \
                 pwiz/data/msdata//pwiz_data_msdata_version \
                 pwiz/data/msdata/mzmlb//pwiz_data_msdata_mzmlb \
+                pwiz/data/msdata/mz5//pwiz_data_msdata_mz5 \
                 pwiz/data/proteome//pwiz_data_proteome \
                 pwiz/utility/chemistry//pwiz_utility_chemistry \
                 pwiz/utility/minimxml//pwiz_utility_minimxml \
                 pwiz/utility/misc//SHA1 \
                 pwiz/utility/misc//pwiz_utility_misc \
                 /ext/zlib//z \
+                zstd_library \
                 /ext/hdf5//hdf5 \
                 /ext/hdf5//hdf5pp \
                 /ext/boost//system \
@@ -63,9 +76,10 @@ fi
 
 echo "Updating Proteowizard and Boost libraries and include files."
 
-# manually copy some libraries and headers used by maracluster but not by proteowizard
-find build-*/ -type f | grep -i libboost_regex-.*\.a$ | xargs -I{} cp {} ../lib
-find build-*/ -type f | grep -i libboost_program_options-.*\.a$ | xargs -I{} cp {} ../lib
+# copy the static libraries ourselves: the "libraries" target only installs the headers when
+# building from a git checkout, as some of the (unbuildable) unit tests are part of the pwiz project
+mkdir -p ../lib
+find build-*/ -type f -name "*.a" -exec cp {} ../lib \;
 
 rsync -ap --include "*/" --include "*.h" --include "*.hpp" --exclude "*"  libraries/zlib-1.2.3/ ../include
 rsync -ap --include "*/" --include "*.h" --include "*.hpp" --exclude "*" libraries/boost_aux/boost/ ../include/boost

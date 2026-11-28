@@ -34,7 +34,7 @@ sudo apt-get update;
 if [ -z "$CI" ]; then
   # trap 'echo "EXIT (rc: $?)" && exit 1' ERR
   sudo apt-get upgrade;
-  sudo apt-get -y install g++ make cmake;
+  sudo apt-get -y install g++ make cmake git rsync;
 fi
 CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
 
