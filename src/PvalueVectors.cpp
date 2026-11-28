@@ -535,6 +535,13 @@ bool PvalueVectors::createClusterJob(size_t& newStartBatch,
     const std::vector< std::vector<PvalueTriplet> >& pvalBuffers, 
     std::deque<ClusterJob>& clusterJobs, size_t& clusterJobIdx) {
   bool doClustering = false;
+  // MT: Return early if all cluster jobs have already been created.
+  // This happens when attemptClustering() is called after the final cluster 
+  // job was created, but before the final poisoned cluster job was started.
+  if (newStartBatch >= numPvecBatches) {
+    return doClustering;
+  }
+  
   size_t numPvals = 0u;
   size_t startIdx = newStartBatch * pvecBatchSize;
   double lowerPrecMz = pvalVecCollection_[startIdx].precMz;
