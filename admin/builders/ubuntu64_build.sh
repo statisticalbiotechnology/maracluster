@@ -71,7 +71,7 @@ mkdir -p $build_dir/maracluster
 #-----cmake-----
 cd $build_dir/maracluster;
 echo -n "cmake maracluster.....";
-${CMAKE_BINARY} -DTARGET_ARCH=amd64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_PREFIX_PATH=$build_dir/tools $src_dir/maracluster;
+${CMAKE_BINARY} -DTARGET_ARCH=amd64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_PREFIX_PATH=$build_dir/tools -DBoost_NO_BOOST_CMAKE=ON $src_dir/maracluster;
 #-----make------
 echo -n "make maracluster (this will take few minutes).....";
 make -j 4;
@@ -84,7 +84,7 @@ if [ "$no_gui" != true ] ; then
   cd $build_dir/maracluster-gui
   #-----cmake-----
   echo -n "cmake maracluster-gui.....";
-  ${CMAKE_BINARY} -DTARGET_ARCH=amd64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_PREFIX_PATH="$build_dir/tools/;$build_dir/tools/Qt-dynamic/" $src_dir/maracluster/src/qt-gui;
+  ${CMAKE_BINARY} -DTARGET_ARCH=amd64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_PREFIX_PATH="$build_dir/tools/;$build_dir/tools/Qt-dynamic/" -DBoost_NO_BOOST_CMAKE=ON $src_dir/maracluster/src/qt-gui;
 
   #-----make------
   echo -n "make maracluster-gui (this will take few minutes).....";
