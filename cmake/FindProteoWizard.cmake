@@ -47,12 +47,20 @@ else()
   message(STATUS "zstd library not found; assuming a ProteoWizard that does not use it")
 endif()
 
+# Current ProteoWizard uses std::filesystem (pwiz_utility_misc), which lives in
+# a separate library for GCC < 9.1 (e.g. GCC 8 on Rocky/CentOS 8)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9.1)
+  list(APPEND PWIZ_LIBRARIES stdc++fs)
+endif()
+
 #/home/matthew/build-32bit/tools/proteowizard/lib/baf2sql_c.dll
 #/home/matthew/build-32bit/tools/proteowizard/lib/cdt.dll
 #/home/matthew/build-32bit/tools/proteowizard/lib/MassLynxRaw.dll
 if(MSVC)
   _pwiz_find_library(SQLITE3PP_LIBRARY sqlite3pp)
   _pwiz_find_library(SQLITE3_LIBRARY sqlite3)
+  # Current ProteoWizard uses the Windows Restart Manager in pwiz_utility_misc
+  list(APPEND PWIZ_LIBRARIES Rstrtmgr)
   if (VENDOR_SUPPORT)
     _pwiz_find_library(PWIZ_DATA_VENDOR_LIBRARY pwiz_data_vendor_readers)
     _pwiz_find_library(PWIZ_DATA_VENDOR_THERMO_LIBRARY pwiz_reader_thermo)

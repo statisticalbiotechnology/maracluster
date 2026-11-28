@@ -16,9 +16,15 @@ if [ ! -f proteowizard/Jamroot.jam ]; then
   git init -q
   git remote add origin https://github.com/ProteoWizard/pwiz.git
   git fetch -q --depth 1 --filter=blob:none origin ${PWIZ_COMMIT}
+  git sparse-checkout init --cone # cone mode also checks out the top-level files, it is not the default for git < 2.37
   git sparse-checkout set libraries pwiz scripts
   git checkout -q FETCH_HEAD
   cd ${tools_dir}
+fi
+
+if [ ! -f proteowizard/Jamroot.jam ]; then
+  echo "❌ Could not check out the ProteoWizard source code, is git installed?"
+  exit 1
 fi
 
 cd proteowizard

@@ -10,15 +10,32 @@ if "%BUILD_TARGET%" == "32bit" (
 set PWIZ_DIR=%INSTALL_DIR%\proteowizard
 if not exist "%PWIZ_DIR%\lib" (
   echo Downloading and installing ProteoWizard
-  if not exist "%PWIZ_DIR%" (
-    call %~dp0\download_file.bat %PWIZ_URL% %INSTALL_DIR%\pwiz.tar.bz2
-    if not exist "%INSTALL_DIR%\pwiz.tar" (
-      %ZIP_EXE% x "%INSTALL_DIR%\pwiz.tar.bz2" -o"%INSTALL_DIR%" -aoa > NUL
-    )
-    %ZIP_EXE% x "%INSTALL_DIR%\pwiz.tar" -o"%PWIZ_DIR%" -aoa > NUL
+  if not exist "%PWIZ_DIR%\Jamroot.jam" (
+    REM shallow sparse checkout of the directories needed to build the libraries below,
+    REM pwiz_tools\Shared is needed for the UNIFI vendor API
+    if exist "%PWIZ_DIR%" rmdir /S /Q "%PWIZ_DIR%"
+    mkdir "%PWIZ_DIR%"
+    cd /D "%PWIZ_DIR%"
+    git init -q
+    git remote add origin %PWIZ_GIT_URL%
+    git fetch -q --depth 1 --filter=blob:none origin %PWIZ_COMMIT%
+    git sparse-checkout init --cone
+    git sparse-checkout set libraries pwiz pwiz_aux scripts pwiz_tools/Shared
+    git checkout -q FETCH_HEAD
   )
-  
+  if not exist "%PWIZ_DIR%\Jamroot.jam" (
+    echo Could not check out the ProteoWizard source code, is git installed?
+    EXIT /B 1
+  )
+
   cd /D "%PWIZ_DIR%"
+  REM zstd cannot be requested as /ext/zstd//zstd on the command line, as bjam parses the
+  REM trailing "zstd" as a feature value, so we add an alias for it
+  findstr /C:"alias zstd_library" Jamroot.jam > NUL || (
+    echo.>> Jamroot.jam
+    echo alias zstd_library : /ext/zstd//zstd ;>> Jamroot.jam
+    echo explicit zstd_library ;>> Jamroot.jam
+  )
   echo Starting Proteowizard and Boost build, this can take a while...
   call quickbuild.bat address-model=%ADDRESS_MODEL% -j4 --toolset=msvc-%MSVC_VER%.0 --i-agree-to-the-vendor-licenses ^
                 pwiz/data/common//pwiz_data_common ^
@@ -53,6 +70,7 @@ if not exist "%PWIZ_DIR%\lib" (
                 pwiz/data/vendor_readers/ABI//pwiz_reader_abi ^
                 pwiz_aux/msrc/utility/vendor_api/ABI//pwiz_vendor_api_abi ^
                 /ext/zlib//z ^
+                zstd_library ^
                 /ext/hdf5//hdf5 ^
                 /ext/hdf5//hdf5pp ^
                 libraries/SQLite//sqlite3 ^
@@ -79,6 +97,8 @@ if not exist "%PWIZ_DIR%\lib" (
   Ren libSHA1.lib SHA1.lib
   Ren libsqlite3pp.lib sqlite3pp.lib
   Ren libsqlite3.lib sqlite3.lib
+  REM bjam tags the zstd library with toolset and variant, e.g. libzstd-vc143-mt-s.lib
+  for %%x in (libzstd*.lib) do copy "%%x" zstd.lib /Y > NUL
   
   ::: these DLLs might not work, as they are for VS2013 :::
   echo Copying vendor libraries to lib folder

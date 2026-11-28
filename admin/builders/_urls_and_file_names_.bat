@@ -12,14 +12,11 @@ set CMAKE_BASE=cmake-%CMAKE_VERSION%-windows-i386
 set CMAKE_URL=https://github.com/Kitware/CMake/releases/download/v%CMAKE_VERSION%/%CMAKE_BASE%.zip
 
 ::: Proteowizard
-::: https://teamcity.labkey.org/viewType.html?buildTypeId=bt81 :::
-::: without-t = without tests :::
-set PWIZ_VERSION_URL=https://proteowizard.sourceforge.io/releases/bt81.xml
-call %~dp0\download_file.bat %PWIZ_VERSION_URL% bt81.xml
-call :extractbuildinfo
-echo ✅ PWIZ_BUILD_ID: %PWIZ_BUILD_ID%
-echo ✅ PWIZ_FILE_NAME: %PWIZ_FILE_NAME%
-set PWIZ_URL=https://mc-tca-01.s3.us-west-2.amazonaws.com/ProteoWizard/bt81/%PWIZ_BUILD_ID%/%PWIZ_FILE_NAME%
+::: ProteoWizard no longer publishes source tarballs (the TeamCity bt81 configuration), so we
+::: check out a pinned commit from GitHub instead, keep in sync with install_proteowizard.sh
+::: monthly release 2026-09-29, version 3.0.26272 (latest 3.x)
+set PWIZ_GIT_URL=https://github.com/ProteoWizard/pwiz.git
+set PWIZ_COMMIT=10aac2d94868c4dc83f9ae5ac349a6970dc976af
 
 ::: remember to update the boost and zlib version when ProteoWizard updates their versions
 set BOOST_BASE=boost_1_86_0
@@ -41,15 +38,4 @@ set JOM_URL=http://download.qt.io/official_releases/jom/jom_1_1_3.zip
 ::: NSIS (note the additional %%% before %20 to prevent interpretation as a variable)
 set NSIS_URL=https://sourceforge.net/projects/nsis/files/NSIS%%%%203/3.11/nsis-3.11-setup.exe/download
 
-EXIT /B
-
-
-:: Macro to extract BUILD_ID and FILE_NAME using PowerShell regex
-:extractbuildinfo
-::: Step 1: Run PowerShell and output extracted strings to temp files
-PowerShell "$content = Get-Content -Raw 'bt81.xml'; if ($content -match 'id:(\d+)/artifacts/content/(pwiz-src-without-t-[^<]+?\.tar\.bz2)') { $matches[1] | Out-File -Encoding ASCII 'build_id.tmp' }"
-PowerShell "$content = Get-Content -Raw 'bt81.xml'; if ($content -match 'id:(\d+)/artifacts/content/(pwiz-src-without-t-[^<]+?\.tar\.bz2)') { $matches[2] | Out-File -Encoding ASCII 'file_name.tmp' }"
-::: Step 2: Read from the temp files into batch variables
-set /p PWIZ_BUILD_ID=<build_id.tmp
-set /p PWIZ_FILE_NAME=<file_name.tmp
 EXIT /B
