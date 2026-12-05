@@ -33,7 +33,9 @@ on:
       - .github/workflows/wheels.yml
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # not github.workflow: called from build_and_release.yml, that is the
+  # caller's name, and the shared group would cancel the release as a deadlock
+  group: wheels-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
