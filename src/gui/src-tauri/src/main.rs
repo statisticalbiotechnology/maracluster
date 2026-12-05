@@ -23,19 +23,24 @@ fn mkdir(path: String) -> Result<(), String> {
     std::fs::create_dir_all(&path).map_err(|e| format!("{path}: {e}"))
 }
 
-// Starts "maracluster <args>" from the bundled binary. Its output comes as
-// "output" events, one line each, and its end as an "exit" event with the
-// exit code (null if it was killed).
+// Starts "maracluster <args>" from the binary bundled as a resource (Linux:
+// /usr/lib/maracluster-gui, so it does not clash with the maracluster
+// package in /usr/bin). Its output comes as "output" events, one line each,
+// and its end as an "exit" event with the exit code (null if it was killed).
 #[tauri::command]
 fn run(app: AppHandle, running: State<Running>, args: Vec<String>) -> Result<(), String> {
     let mut slot = running.0.lock().unwrap();
     if slot.is_some() {
         return Err("MaRaCluster is already running".into());
     }
+    let exe = app
+        .path()
+        .resource_dir()
+        .map_err(|e| e.to_string())?
+        .join(format!("maracluster{}", std::env::consts::EXE_SUFFIX));
     let (mut rx, child) = app
         .shell()
-        .sidecar("maracluster")
-        .map_err(|e| e.to_string())?
+        .command(exe)
         .args(args)
         .spawn()
         .map_err(|e| e.to_string())?;

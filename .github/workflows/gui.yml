@@ -1,11 +1,12 @@
 name: GUI
 
 # Builds the Tauri GUI (src/gui) around the maracluster binaries of a GitHub
-# release (build_and_release.yml), bundled as a sidecar, and attaches the
+# release (build_and_release.yml), bundled as a resource, and attaches the
 # installers to that release. Pull requests only build them as artifacts.
 #
-#   Linux:   .deb and .rpm, with the binary of the centos rpm (glibc 2.27);
-#            they provide (and replace) the maracluster command line package
+#   Linux:   .deb and .rpm (package maracluster-gui), with the binary of the
+#            centos rpm (glibc 2.27) in /usr/lib/maracluster-gui, so they can
+#            be installed next to the maracluster command line package
 #   macOS:   .dmg (arm64), with the binary of osx.zip
 #   Windows: NSIS .exe, with maracluster.exe and its MSVC runtime DLLs from
 #            the NSIS installer of win64.zip
@@ -55,7 +56,7 @@ jobs:
 
     - name: test
       if: runner.os == 'Linux'
-      run: node --test src/gui/ui/
+      run: node --test src/gui/ui/args.test.js
 
     - name: unpack (Linux)
       if: runner.os == 'Linux'
@@ -89,14 +90,12 @@ jobs:
         Copy-Item unpacked/bin/*.dll src/gui/src-tauri/binaries/dlls/
         "BIN=unpacked/bin/maracluster.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-    - name: sidecar and version
+    - name: binary and version
       run: |
         test -f "$BIN"
-        # a sidecar is named <name>-<target triple>
-        triple=$(rustc -vV | sed -n 's/^host: //p')
         ext=; [ "$RUNNER_OS" = Windows ] && ext=.exe
         mkdir -p src/gui/src-tauri/binaries
-        cp "$BIN" "src/gui/src-tauri/binaries/maracluster-$triple$ext"
+        cp "$BIN" "src/gui/src-tauri/binaries/maracluster$ext"
         "$BIN" --help 2>&1 | node src/gui/check_flags.js
         # rel-1-05-1 -> 1.5.1, as admin/wheels/make_wheel.py, padded to the three parts Tauri needs
         [[ "$TAG" =~ ^rel-([0-9]+)(-([0-9]+))?(-([0-9]+))?$ ]] || { echo "$TAG is not a release tag rel-<x>-<y>"; exit 1; }
@@ -117,7 +116,9 @@ jobs:
       run: |
         sudo apt-get install -y ./src/gui/src-tauri/target/release/bundle/deb/*.deb
         test -x /usr/bin/maracluster-gui
-        maracluster --help 2>&1 | head -n 1
+        # not on the PATH, where the maracluster package puts its binary
+        test ! -e /usr/bin/maracluster
+        /usr/lib/maracluster-gui/maracluster --help 2>&1 | head -n 1
 
     - uses: actions/upload-artifact@v4
       with:

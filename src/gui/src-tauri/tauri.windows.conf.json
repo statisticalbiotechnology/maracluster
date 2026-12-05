@@ -1,6 +1,8 @@
 {
   "bundle": {
     "resources": {
+      "binaries/maracluster": null,
+      "binaries/maracluster.exe": "maracluster.exe",
       "binaries/dlls/*": "./"
     }
   }

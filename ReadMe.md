@@ -4,7 +4,7 @@ This repository holds the source code for clustering and merging of fragment spe
 
 ### Installation
 
-Installers for several operating systems can be found on the [Release page](https://github.com/statisticalbiotechnology/maracluster/releases). The command line packages are named after the platform (e.g. `ubuntu.tar.gz`); the graphical user interface (GUI) installers are `maracluster-gui*` (`.deb`/`.rpm` for Linux, `.dmg` for macOS on Apple Silicon, `-setup.exe` for Windows). The GUI installers include the command line program `maracluster`, so on Linux they replace the command line package.
+Installers for several operating systems can be found on the [Release page](https://github.com/statisticalbiotechnology/maracluster/releases). The command line packages are named after the platform (e.g. `ubuntu.tar.gz`); the graphical user interface (GUI) installers are `maracluster-gui*` (`.deb`/`.rpm` for Linux, `.dmg` for macOS on Apple Silicon, `-setup.exe` for Windows). The GUI installers bring their own copy of the command line program, outside the PATH, so on Linux the GUI package can be installed next to the command line package.
 
 If you prefer to compile from source, or are running on a different operating system, [click here](#installation-from-source).
 
@@ -18,10 +18,10 @@ To run the example, add the spectrum files with the `Add files…` button, selec
 
 The GUI installers are not signed, so the operating system warns before the first start:
 
-- macOS: right-click the app and choose `Open`, or run `xattr -d com.apple.quarantine /Applications/maracluster-gui.app`.
+- macOS: right-click the app and choose `Open`, or run `xattr -dr com.apple.quarantine /Applications/maracluster-gui.app`.
 - Windows: in the SmartScreen dialog, click `More info` and then `Run anyway`.
 
-The GUI is built with [Tauri](https://tauri.app) from `src/gui`. The options it shows are listed in `src/gui/ui/options.json`: each entry names a command line flag and the type of input for it (`file-list`, `number`, `number-unit`, `select`, `checkbox`, `text`, `folder` or `save-file`). To build it yourself, install the [Tauri prerequisites](https://tauri.app/start/prerequisites/) and the Tauri CLI (`cargo install tauri-cli --version "^2"`), copy a `maracluster` executable to `src/gui/src-tauri/binaries/maracluster-<target triple>` (see `rustc -vV`), and run `cargo tauri dev` or `cargo tauri build` in `src/gui/src-tauri`.
+The GUI is built with [Tauri](https://tauri.app) from `src/gui`. The options it shows are listed in `src/gui/ui/options.json`: each entry names a command line flag and the type of input for it (`file-list`, `number`, `number-unit`, `select`, `checkbox`, `text`, `folder` or `save-file`). To build it yourself, install the [Tauri prerequisites](https://tauri.app/start/prerequisites/) and the Tauri CLI (`cargo install tauri-cli --version "^2"`), copy a `maracluster` executable to `src/gui/src-tauri/binaries/maracluster` (Windows: `maracluster.exe`, with the DLLs from the same folder in `binaries/dlls`), and run `cargo tauri dev` or `cargo tauri build` in `src/gui/src-tauri`.
 
 ### Command Line Interface (CLI)
 

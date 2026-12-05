@@ -48,35 +48,20 @@
       "../icon/maracluster.icns",
       "../icon/maracluster.ico"
     ],
-    "externalBin": [
-      "binaries/maracluster"
-    ],
     "linux": {
       "deb": {
         "depends": [
           "libgomp1"
-        ],
-        "provides": [
-          "maracluster"
-        ],
-        "conflicts": [
-          "maracluster"
-        ],
-        "replaces": [
-          "maracluster"
         ]
       },
       "rpm": {
         "depends": [
           "libgomp"
-        ],
-        "provides": [
-          "maracluster"
-        ],
-        "obsoletes": [
-          "maracluster"
         ]
       }
+    },
+    "resources": {
+      "binaries/maracluster": "maracluster"
     }
   }
 }

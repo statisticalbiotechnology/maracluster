@@ -1,4 +1,5 @@
 /target/
 /gen/schemas
-# the maracluster executable, maracluster-<target triple>, copied in before a build
+# the maracluster executable (maracluster.exe and its DLLs in dlls/ on
+# Windows), copied in before a build
 /binaries/
