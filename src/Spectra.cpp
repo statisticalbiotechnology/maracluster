@@ -70,51 +70,5 @@ void Spectra::sortSpectraByPrecMz() {
   std::sort(spectra_.begin(), spectra_.end(), lessPrecMz);
 }
 
-#ifdef FINGERPRINT_FILTER
-bool Spectra::readFingerprints(std::string& input_file, 
-    std::vector<std::vector<unsigned short> >& mol_features, 
-    std::vector<ScanId>& mol_identifiers, 
-    std::vector<float>& prec_masses) {  
-  readBatchSpectra(input_file);
-  readFingerprints(mol_features, mol_identifiers, prec_masses);
-  return 1;
-}
-
-bool Spectra::readFingerprints(
-    std::vector<std::vector<unsigned short> >& mol_features, 
-    std::vector<ScanId>& mol_identifiers, 
-    std::vector<float>& prec_masses) {
-  size_t numSpectra = spectra_.size();
-  //size_t numSpectra = 100000;
-  
-  sortSpectraByPrecMz();
-  
-  unsigned int mol_count = 0;
-  for (size_t i = 0; i < numSpectra; ++i) {
-    Spectrum s = spectra_[i];
-    
-    float precMass = SpectrumHandler::calcMass(s.precMz, s.charge);
-    unsigned int numScoringPeaks = PvalueCalculator::getMaxScoringPeaks(precMass);
-    
-    std::vector<unsigned short> features;
-    for (unsigned int j = 0; j < numScoringPeaks; ++j) {
-      if (s.fragBins[j] != 0) {
-        features.push_back(s.fragBins[j]);
-      } else {
-        break;
-      }
-    }
-    if (features.size() > 0) {
-      reverse(features.begin(), features.end());
-      mol_identifiers.push_back(s.scannr);
-      mol_features.push_back(features);
-      prec_masses.push_back(precMass);
-      ++mol_count;
-    }
-  }
-  std::cerr << "Molecules read: " << mol_count << std::endl;
-  return 1;
-}
-#endif
 
 } /* namespace maracluster */
