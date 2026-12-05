@@ -1,3 +1,6 @@
+Unreleased
+* Python wheels with the maracluster executable and nothing else, repackaged from the binaries of a GitHub release by the Wheels workflow (admin/wheels/make_wheel.py): Linux x86-64 (manylinux_2_28, libgomp bundled by auditwheel), macOS and Windows. The command maracluster starts the bundled binary
+
 v1.05
 * Added ppm-scale consensus merge as an option: --consensusMethod ppm, tuned with --consensusPpmSigma and --consensusMaxPeaks (#35)
 * Fixed segmentation fault in poisoned clustering

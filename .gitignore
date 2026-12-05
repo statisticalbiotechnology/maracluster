@@ -34,3 +34,6 @@ admin/vagrant/*_output.txt
 admin/nextflow/work/
 admin/nextflow/.nextflow*
 admin/nextflow/maracluster_output/
+
+raw/
+wheelhouse/
