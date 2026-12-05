@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MaRaCluster</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <button id="open-params" title="Open parameter file (Ctrl+O)">Open parameters…</button>
+    <button id="save-params" title="Save parameter file (Ctrl+S)">Save parameters…</button>
+    <span class="spacer"></span>
+    <button id="help">Help</button>
+  </header>
+
+  <main>
+    <section class="form">
+      <form id="main-options"></form>
+      <details>
+        <summary>Advanced</summary>
+        <form id="advanced-options"></form>
+      </details>
+      <label class="field">
+        <span class="label">Extra command line parameters</span>
+        <input id="extra" type="text" placeholder='e.g. --lib "/path/my library.mgf"' spellcheck="false">
+      </label>
+      <button id="run" class="primary">Run MaRaCluster</button>
+    </section>
+
+    <section class="log">
+      <div class="log-bar">
+        <span class="label">Command line output</span>
+        <span class="spacer"></span>
+        <button id="clear-log">Clear log</button>
+        <button id="save-log">Save log…</button>
+      </div>
+      <pre id="log" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span id="version"></span>
+    <span>Please cite: "MaRaCluster: A Fragment Rarity Metric for Clustering Fragment Spectra in Shotgun Proteomics",
+      <a href="https://doi.org/10.1021/acs.jproteome.5b00749">doi:10.1021/acs.jproteome.5b00749</a></span>
+  </footer>
+
+  <dialog id="help-dialog">
+    <h2>Using MaRaCluster</h2>
+    <ol>
+      <li>Add spectrum files (mzML, ms2 or mgf) with <em>Add files…</em>. To remove files, select them (Ctrl/Shift for several) and press <em>Remove selected</em>.</li>
+      <li>Choose an output folder; you need write permission there. It is created if it does not exist.</li>
+      <li>Set the log10(p-value) threshold. The default of -10 works for most use cases; higher values (e.g. -5) give larger clusters, lower values (e.g. -15) smaller ones.</li>
+      <li>Set the precursor tolerance. 20 ppm suits high-resolution MS1 data; for low-resolution data switch the unit to Da, e.g. 5 Da.</li>
+      <li>(optional) Choose a file to write the consensus spectra to (mzML, ms2 or mgf).</li>
+      <li>(optional) Change advanced options, or add any other parameter from <code>maracluster --help</code> under <em>Extra command line parameters</em>. Hover over ⓘ for what an option does.</li>
+      <li>Press <em>Run MaRaCluster</em>.</li>
+    </ol>
+    <p>The log on the right shows the command and MaRaCluster's output; a successful run ends with "MaRaCluster finished successfully". Press <em>Stop MaRaCluster</em> to stop a run.</p>
+    <p><em>Save parameters…</em> writes the command line to a file that <em>Open parameters…</em> reads back, together with the list of spectrum files.</p>
+    <p>N.B.: MaRaCluster reuses intermediate files that earlier runs left in the output folder; to start completely fresh, empty the output folder.</p>
+    <p>Please report problems on <a href="https://github.com/statisticalbiotechnology/maracluster/issues">GitHub</a>.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <script src="args.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

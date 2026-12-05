@@ -1,3 +1,7 @@
+Unreleased
+* Replaced the Qt GUI with one built with Tauri (src/gui). Its form is generated from src/gui/ui/options.json, which lists the command line flags it shows and the type of input for each; more options are available under Advanced. It bundles the maracluster executable, keeps the parameter file format of the Qt GUI (now quoting paths with spaces) and reports a nonzero exit code as a failure. The GUI workflow builds its installers from the binaries of a release and attaches them to it: .deb and .rpm (Linux x86-64), .dmg (macOS arm64) and NSIS .exe (Windows), unsigned
+* Removed the Qt build from the builders (option -g) and with it admin/builders/install_qt.sh
+
 v1.05.1
 * Python wheels with the maracluster executable and nothing else, repackaged from the binaries of a GitHub release by the Wheels workflow (admin/wheels/make_wheel.py): Linux x86-64 (manylinux_2_28, libgomp bundled by auditwheel), macOS and Windows. The command maracluster starts the bundled binary. They are uploaded to PyPI (pip install maracluster) after each release (#38)
 * Removed the Google Analytics usage ping and with it the boost::asio dependency; replaced easy Boost uses with the C++11 standard library (#37)

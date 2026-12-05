@@ -1,0 +1,150 @@
+name: GUI
+
+# Builds the Tauri GUI (src/gui) around the maracluster binaries of a GitHub
+# release (build_and_release.yml), bundled as a sidecar, and attaches the
+# installers to that release. Pull requests only build them as artifacts.
+#
+#   Linux:   .deb and .rpm, with the binary of the centos rpm (glibc 2.27);
+#            they provide (and replace) the maracluster command line package
+#   macOS:   .dmg (arm64), with the binary of osx.zip
+#   Windows: NSIS .exe, with maracluster.exe and its MSVC runtime DLLs from
+#            the NSIS installer of win64.zip
+#
+# The installers are not signed.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build the GUI for, e.g. rel-1-05-1
+        required: true
+  # after build_and_release.yml finishes on a release tag (head_branch is the tag)
+  workflow_run:
+    workflows: [Build and release]
+    types: [completed]
+    branches: ['rel-*']
+  pull_request:
+    paths:
+      - src/gui/**
+      - .github/workflows/gui.yml
+
+concurrency:
+  group: gui-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TAG: ${{ inputs.tag || github.event.workflow_run.head_branch || 'rel-1-05-1' }}
+  RELEASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag || github.event.workflow_run.head_branch || 'rel-1-05-1' }}
+
+jobs:
+  build:
+    # a failed or cancelled release may lack binaries
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-22.04, bundles: "deb,rpm" }
+          - { name: macos, os: macos-15, bundles: dmg }
+          - { name: windows, os: windows-2022, bundles: nsis }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: test
+      if: runner.os == 'Linux'
+      run: node --test src/gui/ui/
+
+    - name: unpack (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev rpm2cpio cpio
+        mkdir unpacked && cd unpacked
+        curl -fsSL --retry 3 -O "$RELEASE_URL/centos.tar.gz"
+        tar xzf centos.tar.gz
+        rpm2cpio *.rpm | cpio -idm
+        echo "BIN=unpacked/usr/bin/maracluster" >> "$GITHUB_ENV"
+
+    - name: unpack (macOS)
+      if: runner.os == 'macOS'
+      run: |
+        curl -fsSL --retry 3 -O "$RELEASE_URL/osx.zip"
+        unzip -q osx.zip
+        pkgutil --expand-full *.pkg unpacked
+        echo "BIN=$(find unpacked -type f -name maracluster | head -n 1)" >> "$GITHUB_ENV"
+
+    - name: unpack (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        curl.exe -fsSL --retry 3 -O "$env:RELEASE_URL/win64.zip"
+        Expand-Archive win64.zip -DestinationPath installer
+        $exe = Get-ChildItem installer -Filter *.exe | Select-Object -First 1
+        # NSIS: /S silent, /D the install directory (last, unquoted)
+        Start-Process -Wait -FilePath $exe.FullName -ArgumentList '/S', "/D=$PWD\unpacked"
+        New-Item -ItemType Directory -Force src/gui/src-tauri/binaries/dlls
+        Copy-Item unpacked/bin/*.dll src/gui/src-tauri/binaries/dlls/
+        "BIN=unpacked/bin/maracluster.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+    - name: sidecar and version
+      run: |
+        test -f "$BIN"
+        # a sidecar is named <name>-<target triple>
+        triple=$(rustc -vV | sed -n 's/^host: //p')
+        ext=; [ "$RUNNER_OS" = Windows ] && ext=.exe
+        mkdir -p src/gui/src-tauri/binaries
+        cp "$BIN" "src/gui/src-tauri/binaries/maracluster-$triple$ext"
+        "$BIN" --help 2>&1 | node src/gui/check_flags.js
+        # rel-1-05-1 -> 1.5.1, as admin/wheels/make_wheel.py, padded to the three parts Tauri needs
+        [[ "$TAG" =~ ^rel-([0-9]+)(-([0-9]+))?(-([0-9]+))?$ ]] || { echo "$TAG is not a release tag rel-<x>-<y>"; exit 1; }
+        echo "VERSION=$((10#${BASH_REMATCH[1]})).$((10#${BASH_REMATCH[3]:-0})).$((10#${BASH_REMATCH[5]:-0}))" >> "$GITHUB_ENV"
+
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: src/gui/src-tauri
+
+    - name: build
+      working-directory: src/gui/src-tauri
+      run: |
+        cargo tauri --version || cargo install tauri-cli --version "^2" --locked
+        cargo tauri build --bundles ${{ matrix.bundles }} --config "{\"version\": \"$VERSION\"}"
+
+    - name: check (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get install -y ./src/gui/src-tauri/target/release/bundle/deb/*.deb
+        test -x /usr/bin/maracluster-gui
+        maracluster --help 2>&1 | head -n 1
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: gui-${{ matrix.name }}
+        path: |
+          src/gui/src-tauri/target/release/bundle/deb/*.deb
+          src/gui/src-tauri/target/release/bundle/rpm/*.rpm
+          src/gui/src-tauri/target/release/bundle/dmg/*.dmg
+          src/gui/src-tauri/target/release/bundle/nsis/*.exe
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: gui-*
+        path: gui
+        merge-multiple: true
+    - run: ls -l gui
+    - uses: svenstaro/upload-release-action@v2
+      with:
+        repo_token: ${{ secrets.GITHUB_TOKEN }}
+        file: gui/*
+        file_glob: true
+        tag: ${{ env.TAG }}
+        overwrite: true

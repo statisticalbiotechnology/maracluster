@@ -1,0 +1,4 @@
+/target/
+/gen/schemas
+# the maracluster executable, maracluster-<target triple>, copied in before a build
+/binaries/

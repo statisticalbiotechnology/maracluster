@@ -7,14 +7,12 @@
 #----------------------------------------
 
 # managing input arguments
-no_gui=false
-while getopts “s:b:r:t:g” OPTION; do
+while getopts “s:b:r:t:” OPTION; do
   case $OPTION in
     s) src_dir=${OPTARG};;
     t) branch=${OPTARG};;
     r) release_dir=${OPTARG};;
     b) build_dir=${OPTARG};;
-    g) no_gui=true;;
     \?) echo "Invalid option: -${OPTARG}" >&2;;
   esac
 done
@@ -81,7 +79,7 @@ if [[ -z ${release_dir} ]]; then
   release_dir=${HOME}/release
 fi
 
-rm -f $build_dir/{maracluster,maracluster-gui}/mar*.dmg
+rm -f $build_dir/maracluster/mar*.dmg
 
 echo "The Builder $0 is building the MaRaCluster packages with src=${src_dir} an\
 d build=${build_dir} for user" `whoami`
@@ -96,12 +94,6 @@ cd ${build_dir}/tools
 
 if [ ! -f ${build_dir}/tools/pwiz_successful.txt ]; then
   ${src_dir}/maracluster/admin/builders/install_proteowizard.sh ${build_dir}/tools
-fi
-
-#-----MaRaCluster-GUI dependencies-------
-
-if [ "$no_gui" != true ] ; then
-  source ${src_dir}/maracluster/admin/builders/install_qt.sh ${build_dir}/tools
 fi
 
 #-------------------------------------------
@@ -120,19 +112,6 @@ make -j 4 package;
 
 echo "build directory was : ${build_dir}";
 
-if [ "$no_gui" != true ] ; then
-  #######maracluster-gui########
-  mkdir -p $build_dir/maracluster-gui
-  cd $build_dir/maracluster-gui
-  
-  ${CMAKE_BINARY} -DCMAKE_CXX_COMPILER="/usr/bin/clang++" -DTARGET_ARCH="$(uname -m)" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_PREFIX_PATH="${build_dir}/tools/;${build_dir}/tools/Qt-dynamic" $src_dir/maracluster/src/qt-gui/
-  
-  echo -n "make maracluster-gui.....";
-  make -j4
-  make -j4 package;
-fi
-
 mkdir -p $release_dir
-cp -v $build_dir/maracluster/mar*.pkg $release_dir && \
-  ([ "$no_gui" == true ] || cp -v $build_dir/maracluster-gui/mar*.dmg $release_dir)
+cp -v $build_dir/maracluster/mar*.pkg $release_dir
 
