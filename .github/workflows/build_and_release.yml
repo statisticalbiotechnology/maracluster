@@ -90,11 +90,15 @@ jobs:
       # the builder (-b my_build) skips install_proteowizard.bat when
       # proteowizard\lib exists; CMake also needs the Boost and zlib sources.
       # The build dir is inside the workspace: cache paths may not contain ..
+      # FindProteoWizard.cmake takes proteowizard\ as include dir (it holds
+      # pwiz\), so the headers of the pwiz source tree must be cached as well
       uses: actions/cache@v4
       with:
         path: |
           my_build/tools/proteowizard/lib
           my_build/tools/proteowizard/include
+          my_build/tools/proteowizard/pwiz/**/*.h
+          my_build/tools/proteowizard/pwiz/**/*.hpp
           my_build/tools/proteowizard/libraries/boost_1_86_0
           my_build/tools/proteowizard/libraries/zlib-1.2.3
         key: pwiz-${{ github.job }}-${{ hashFiles('admin/builders/install_proteowizard.bat', 'admin/builders/_urls_and_file_names_.bat') }}
