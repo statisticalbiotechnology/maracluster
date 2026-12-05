@@ -35,5 +35,7 @@ admin/nextflow/work/
 admin/nextflow/.nextflow*
 admin/nextflow/maracluster_output/
 
+graphify-out
 raw/
 wheelhouse/
+*.pyc
