@@ -1,0 +1,176 @@
+name: Wheels
+
+# Repackages the binaries of a GitHub release (build_and_release.yml) as
+# binaries-only Python wheels (admin/wheels/make_wheel.py), tests each wheel
+# on its platform (admin/wheels/check_wheel.py) and uploads them as
+# artifacts. After a release, or a manual run, the publish job uploads them
+# to PyPI (maracluster) with Trusted Publishing; pull requests never do.
+#
+#   Linux:   the centos rpm (glibc 2.27), repaired by auditwheel in the
+#            manylinux_2_28 image, which bundles libgomp
+#   macOS:   osx.zip (arm64; up to rel-1-05 its pkg is named osx-x86_64),
+#            unpacked by pkgutil
+#   Windows: the NSIS installer, installed silently
+#
+# The macOS and Windows jobs have not run yet; their wheels were built and
+# checked from the rel-1-05 binaries (unpacked with 7-Zip), but not run.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to repackage, e.g. rel-1-05
+        required: true
+  # from the release job of build_and_release.yml, after the upload
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  pull_request:
+    paths:
+      - python/**
+      - admin/wheels/**
+      - .github/workflows/wheels.yml
+
+concurrency:
+  # not github.workflow: called from build_and_release.yml, that is the
+  # caller's name, and the shared group would cancel the release as a deadlock
+  group: wheels-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TAG: ${{ inputs.tag || 'rel-1-05' }}
+  RELEASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag || 'rel-1-05' }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux_2_28_x86_64
+    steps:
+    - uses: actions/checkout@v6
+    - name: unpack
+      run: |
+        dnf install -y cpio  # the image has rpm2cpio, not cpio
+        mkdir unpacked && cd unpacked
+        curl -fsSL --retry 3 -O "$RELEASE_URL/centos.tar.gz"
+        tar xzf centos.tar.gz
+        rpm2cpio *.rpm | cpio -idm
+        test -x usr/bin/maracluster
+    - name: make_wheel
+      run: |
+        python3.12 admin/wheels/make_wheel.py --binary unpacked/usr/bin/maracluster --release "$TAG" --platform linux_x86_64 --out raw
+        auditwheel repair --plat manylinux_2_28_x86_64 -w wheelhouse raw/*.whl
+    - name: check
+      run: |
+        python3.12 admin/wheels/check_wheel.py --wheel wheelhouse/*.whl
+        python3.12 -m venv /tmp/venv
+        /tmp/venv/bin/pip install wheelhouse/*.whl
+        PATH=/tmp/venv/bin:$PATH /tmp/venv/bin/python admin/wheels/check_wheel.py --installed
+    - uses: actions/upload-artifact@v4
+      with:
+        name: wheel-linux-x86_64
+        path: wheelhouse/*.whl
+
+  macos:
+    runs-on: macos-15
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: unpack
+      run: |
+        curl -fsSL --retry 3 -O "$RELEASE_URL/osx.zip"
+        unzip -q osx.zip
+        pkgutil --expand-full *.pkg unpacked
+        find unpacked -type f -name maracluster
+    - name: make_wheel
+      run: |
+        bin=$(find unpacked -type f -name maracluster | head -n 1)
+        libs=$(otool -L "$bin")
+        echo "$libs"
+        # only system libraries: no Homebrew libomp on the user's machine
+        if tail -n +2 <<< "$libs" | grep -v -e '^\s*/usr/lib/' -e '^\s*/System/'; then
+          echo "$bin needs a library that the wheel does not hold"
+          exit 1
+        fi
+        minos=$(otool -l "$bin" | awk '/LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX/ {f = 1} f && ($1 == "minos" || $1 == "version") {print $2; exit}')
+        archs=$(lipo -archs "$bin")
+        echo "minos $minos, archs $archs"
+        case "$archs" in
+          x86_64) arch=x86_64 ;;
+          arm64) arch=arm64 ;;
+          *) arch=universal2 ;;
+        esac
+        major=${minos%%.*}
+        minor=${minos#*.}; minor=${minor%%.*}
+        python admin/wheels/make_wheel.py --binary "$bin" --release "$TAG" --platform "macosx_${major}_${minor}_${arch}" --out wheelhouse
+    - name: check
+      run: |
+        python admin/wheels/check_wheel.py --wheel wheelhouse/*.whl
+        python -m venv venv
+        venv/bin/pip install wheelhouse/*.whl
+        PATH=$PWD/venv/bin:$PATH venv/bin/python admin/wheels/check_wheel.py --installed
+    - uses: actions/upload-artifact@v4
+      with:
+        name: wheel-macos
+        path: wheelhouse/*.whl
+
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: unpack
+      shell: pwsh
+      run: |
+        curl.exe -fsSL --retry 3 -O "$env:RELEASE_URL/win64.zip"
+        Expand-Archive win64.zip -DestinationPath installer
+        $exe = Get-ChildItem installer -Filter *.exe | Select-Object -First 1
+        # NSIS: /S silent, /D the install directory (last, unquoted)
+        Start-Process -Wait -FilePath $exe.FullName -ArgumentList '/S', "/D=$PWD\unpacked"
+        Get-ChildItem -Recurse unpacked
+    - name: make_wheel
+      run: |
+        bin=$(find unpacked -type f -name maracluster.exe | head -n 1)
+        python admin/wheels/make_wheel.py --binary "$bin" --release "$TAG" --platform win_amd64 --out wheelhouse
+    - name: check
+      run: |
+        python admin/wheels/check_wheel.py --wheel wheelhouse/*.whl
+        python -m venv venv
+        venv/Scripts/pip install wheelhouse/*.whl
+        PATH=$PWD/venv/Scripts:$PATH venv/Scripts/python admin/wheels/check_wheel.py --installed
+    - uses: actions/upload-artifact@v4
+      with:
+        name: wheel-windows-amd64
+        path: wheelhouse/*.whl
+
+  publish:
+    # PyPI Trusted Publishing, no token: PyPI trusts the workflow file that
+    # started the run, so the project lists two publishers, both with the
+    # environment pypi: build_and_release.yml (a release calls this file)
+    # and wheels.yml (a manual run)
+    needs: [linux, macos, windows]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/maracluster
+    permissions:
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: wheel-*
+        path: dist
+        merge-multiple: true
+    - run: ls -l dist
+    - uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        # a re-run uploads only what is missing
+        skip-existing: true

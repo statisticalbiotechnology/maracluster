@@ -35,6 +35,14 @@ maracluster consensus -l maracluster_output/MaraCluster.clusters_p10.tsv
 
 For more information and options run `maracluster -h` on the command line.
 
+### Installation with pip
+
+MaRaCluster is on PyPI as a binaries-only package for Linux (x86-64), macOS (Apple Silicon) and Windows (x86-64):
+```
+pip install maracluster
+```
+This puts the `maracluster` command on the PATH. The wheels hold the executables of the GitHub release; the Wheels workflow (`.github/workflows/wheels.yml`) repackages them (`admin/wheels/make_wheel.py`) and uploads them after each release.
+
 ### Installation from source
 
 To install MaRaCluster, you can use the provided installation script `./quickbuild.sh`, which will build the package in `./bin/build`, and install the executables in the `/usr/bin` folder (needs superuser rights). If you do not have superuser rights, or want to install the executable somewhere else, modify the script accordingly by setting the `-DCMAKE_INSTALL_PREFIX` flag to the desired location, and change the last line from `sudo make install` to `make install`.

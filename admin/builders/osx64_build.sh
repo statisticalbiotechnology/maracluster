@@ -29,7 +29,7 @@ package_manager_installed=false
 if [[ -d /opt/local/var/macports ]]; then
     echo "[ Package manager ] : MacPorts"
     package_manager="sudo port"
-    other_packages="gnutar wget coreutils libomp cmake"
+    other_packages="libomp"
     package_manager_installed=true
 else
     brew_paths=(
@@ -42,8 +42,11 @@ else
         if [[ -x "$path" ]]; then
             echo "[ Package manager ] : Homebrew"
             package_manager="$path"
-            other_packages="gnu-tar wget coreutils libomp cmake"
-            "$package_manager" update || true
+            other_packages="libomp"
+            # only what the build needs, and no update or upgrades: every
+            # formula without a bottle for this machine (all of them on
+            # Intel macOS) is compiled from source
+            export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1
             package_manager_installed=true
             break
         fi
@@ -82,6 +85,7 @@ rm -f $build_dir/{maracluster,maracluster-gui}/mar*.dmg
 
 echo "The Builder $0 is building the MaRaCluster packages with src=${src_dir} an\
 d build=${build_dir} for user" `whoami`
+command -v cmake > /dev/null || other_packages="$other_packages cmake"
 $package_manager install $other_packages
 CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
 
@@ -107,7 +111,7 @@ mkdir -p $build_dir/maracluster
 # we need to install to /usr/local instead of /usr: https://github.com/Benjamin-Dobell/Heimdall/issues/291
 cd $build_dir/maracluster;
 echo -n "cmake maracluster.....";
-${CMAKE_BINARY} -DCMAKE_CXX_COMPILER="/usr/bin/clang++" -DTARGET_ARCH="x86_64" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_PREFIX_PATH="${build_dir}/tools/" $src_dir/maracluster;
+${CMAKE_BINARY} -DCMAKE_CXX_COMPILER="/usr/bin/clang++" -DTARGET_ARCH="$(uname -m)" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_PREFIX_PATH="${build_dir}/tools/" $src_dir/maracluster;
 
 #-----make------
 echo -n "make maracluster.....";
@@ -121,7 +125,7 @@ if [ "$no_gui" != true ] ; then
   mkdir -p $build_dir/maracluster-gui
   cd $build_dir/maracluster-gui
   
-  ${CMAKE_BINARY} -DCMAKE_CXX_COMPILER="/usr/bin/clang++" -DTARGET_ARCH="x86_64" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_PREFIX_PATH="${build_dir}/tools/;${build_dir}/tools/Qt-dynamic" $src_dir/maracluster/src/qt-gui/
+  ${CMAKE_BINARY} -DCMAKE_CXX_COMPILER="/usr/bin/clang++" -DTARGET_ARCH="$(uname -m)" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_PREFIX_PATH="${build_dir}/tools/;${build_dir}/tools/Qt-dynamic" $src_dir/maracluster/src/qt-gui/
   
   echo -n "make maracluster-gui.....";
   make -j4
