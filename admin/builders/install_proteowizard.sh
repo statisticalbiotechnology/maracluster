@@ -105,19 +105,5 @@ if ls ../lib/libzstd-*.a > /dev/null 2>&1; then
   ln -s -f $(ls ../lib/libzstd-*.a | head -n1) ../lib/libzstd.a
 fi
 
-# copy the boost::asio and boost::unordered library, which are not included by the ProteoWizard boost tar but are needed for maracluster
-# curl comes with macOS, the Linux build containers install wget
-download() {  # url, file
-  if command -v curl > /dev/null; then
-    curl -fsSL --retry 3 -o "$2" "$1"
-  else
-    wget --no-verbose --no-check-certificate -O "$2" "$1"
-  fi
-}
-cd ${tools_dir}
-download https://github.com/boostorg/unordered/archive/refs/tags/boost-1.86.0.tar.gz boost_unordered.tar.gz
-tar -xzf boost_unordered.tar.gz
-rsync -ap --include "*/" --include "*.hpp" --include '*.ipp' --exclude '*' unordered-boost-1.86.0/include/boost/ include/boost
-
 touch pwiz_successful.txt
 echo "✅ Update libraries and include files succeeded."

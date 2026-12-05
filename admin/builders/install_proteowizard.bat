@@ -123,10 +123,6 @@ if not exist "%PWIZ_DIR%\lib" (
   mkdir include
   for /r pwiz %%x in (*.hpp, *.h) do copy "%%x" include\ /Y > NUL
   
-  ::: copy the boost::unordered library, which is not included by the ProteoWizard boost tar but is needed for maracluster
-  call %~dp0\download_file.bat "%BOOST_UNORDERED_URL%" %INSTALL_DIR%\boost_unordered.zip
-  %ZIP_EXE% x "%INSTALL_DIR%\boost_unordered.zip" -o"%INSTALL_DIR%" -aoa > NUL
-  PowerShell "Copy-Item -Path '%INSTALL_DIR%\%BOOST_UNORDERED_BASE%\include\boost' -Destination '%PWIZ_DIR%\libraries\boost_1_86_0' -Recurse -Force"
 )
 
 EXIT /B
