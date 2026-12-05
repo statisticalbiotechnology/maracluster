@@ -27,12 +27,12 @@ jobs:
           - name: fedora
             os: ubuntu-latest
             container: 'fedora:39'
-            preinstall: dnf install -y wget rsync make tar glibc-static libstdc++-static
+            preinstall: dnf install -y wget rsync make tar zstd glibc-static libstdc++-static
             builder: fedora64_build.sh
           - name: centos
             os: ubuntu-latest
             container: 'rockylinux:8'
-            preinstall: dnf install -y dnf-plugins-core && dnf config-manager --set-enabled powertools && dnf install -y sudo scl-utils wget make tar glibc-static libstdc++-static
+            preinstall: dnf install -y dnf-plugins-core && dnf config-manager --set-enabled powertools && dnf install -y sudo scl-utils wget make tar zstd glibc-static libstdc++-static
             builder: centos64_build.sh
           - name: tarball
             os: ubuntu-latest
@@ -56,7 +56,9 @@ jobs:
       run: mkdir -p my_rel my_build
     - name: cache_proteowizard
       # the ProteoWizard and Boost libraries and headers; the builders skip
-      # install_proteowizard.sh when pwiz_successful.txt exists
+      # install_proteowizard.sh when pwiz_successful.txt exists. zstd must be
+      # present before this step (see preinstall), else restore uses gzip
+      # while save uses zstd (pulled in by rpm-build) and the cache never hits
       uses: actions/cache@v4
       with:
         path: |
@@ -85,15 +87,16 @@ jobs:
     - name: create_dirs
       run: MKDIR my_rel my_build
     - name: cache_proteowizard
-      # the builder (-b ..\my_build) skips install_proteowizard.bat when
-      # proteowizard\lib exists; CMake also needs the Boost and zlib sources
+      # the builder (-b my_build) skips install_proteowizard.bat when
+      # proteowizard\lib exists; CMake also needs the Boost and zlib sources.
+      # The build dir is inside the workspace: cache paths may not contain ..
       uses: actions/cache@v4
       with:
         path: |
-          ../my_build/tools/proteowizard/lib
-          ../my_build/tools/proteowizard/include
-          ../my_build/tools/proteowizard/libraries/boost_1_86_0
-          ../my_build/tools/proteowizard/libraries/zlib-1.2.3
+          my_build/tools/proteowizard/lib
+          my_build/tools/proteowizard/include
+          my_build/tools/proteowizard/libraries/boost_1_86_0
+          my_build/tools/proteowizard/libraries/zlib-1.2.3
         key: pwiz-${{ github.job }}-${{ hashFiles('admin/builders/install_proteowizard.bat', 'admin/builders/_urls_and_file_names_.bat') }}
     - name: configure_and_make
       run: |
@@ -102,7 +105,7 @@ jobs:
         CD ..
         SET src_dir=%cd%
         ECHO %src_dir%
-        CALL maracluster\admin\builders\nativew64_build.bat -s %src_dir% -r %base_dir%\my_rel -b %src_dir%\my_build -g
+        CALL maracluster\admin\builders\nativew64_build.bat -s %src_dir% -r %base_dir%\my_rel -b %base_dir%\my_build -g
     - name: Upload packages
       uses: actions/upload-artifact@v4
       with:
