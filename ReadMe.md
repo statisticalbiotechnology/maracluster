@@ -37,7 +37,11 @@ For more information and options run `maracluster -h` on the command line.
 
 ### Installation with pip
 
-The Wheels workflow (`.github/workflows/wheels.yml`) repackages the binaries of a GitHub release as Python wheels for Linux (x86-64), macOS and Windows, which hold only the `maracluster` executable (`admin/wheels/make_wheel.py`). Installing one with `pip install maracluster-<version>-<platform>.whl` puts the `maracluster` command on the PATH. Nothing is uploaded to PyPI yet.
+MaRaCluster is on PyPI as a binaries-only package for Linux (x86-64), macOS (Apple Silicon) and Windows (x86-64):
+```
+pip install maracluster
+```
+This puts the `maracluster` command on the PATH. The wheels hold the executables of the GitHub release; the Wheels workflow (`.github/workflows/wheels.yml`) repackages them (`admin/wheels/make_wheel.py`) and uploads them after each release.
 
 ### Installation from source
 

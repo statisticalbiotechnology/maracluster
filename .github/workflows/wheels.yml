@@ -3,7 +3,8 @@ name: Wheels
 # Repackages the binaries of a GitHub release (build_and_release.yml) as
 # binaries-only Python wheels (admin/wheels/make_wheel.py), tests each wheel
 # on its platform (admin/wheels/check_wheel.py) and uploads them as
-# artifacts. Nothing is published to PyPI.
+# artifacts. After a release, or a manual run, the publish job uploads them
+# to PyPI (maracluster) with Trusted Publishing; pull requests never do.
 #
 #   Linux:   the centos rpm (glibc 2.27), repaired by auditwheel in the
 #            manylinux_2_28 image, which bundles libgomp
@@ -49,6 +50,7 @@ jobs:
     - uses: actions/checkout@v6
     - name: unpack
       run: |
+        dnf install -y cpio  # the image has rpm2cpio, not cpio
         mkdir unpacked && cd unpacked
         curl -fsSL --retry 3 -O "$RELEASE_URL/centos.tar.gz"
         tar xzf centos.tar.gz
@@ -147,3 +149,28 @@ jobs:
       with:
         name: wheel-windows-amd64
         path: wheelhouse/*.whl
+
+  publish:
+    # PyPI Trusted Publishing, no token: PyPI trusts the workflow file that
+    # started the run, so the project lists two publishers, both with the
+    # environment pypi: build_and_release.yml (a release calls this file)
+    # and wheels.yml (a manual run)
+    needs: [linux, macos, windows]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/maracluster
+    permissions:
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: wheel-*
+        path: dist
+        merge-multiple: true
+    - run: ls -l dist
+    - uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        # a re-run uploads only what is missing
+        skip-existing: true
