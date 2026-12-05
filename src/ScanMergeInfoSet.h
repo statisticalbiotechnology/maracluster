@@ -24,7 +24,6 @@
 #include <iomanip>
 #include <climits>
 
-#include <boost/foreach.hpp>
 
 #include "ScanId.h"
 

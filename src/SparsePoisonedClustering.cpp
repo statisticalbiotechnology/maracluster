@@ -92,7 +92,7 @@ void SparsePoisonedClustering::doClustering(double cutoff) {
 #pragma omp critical (write_tree)
   if (clusterPairFN_.size() > 0) {
     std::ofstream resultFNStream(clusterPairFN_.c_str(), std::ios_base::app);
-    BOOST_FOREACH (PvalueTriplet& pval, tree) {
+    for (PvalueTriplet& pval : tree) {
       resultFNStream << pval << std::endl;
     }
   }

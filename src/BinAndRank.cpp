@@ -25,7 +25,7 @@ void BinAndRank::binAndXCorrNormalize(std::vector<MZIntensityPair>& mziPairsIn,
   std::vector<BinnedMZIntensityPair> mziPairsBinned;
   BinSpectra::binDense(mziPairsIn, mziPairsBinned);
   
-  BOOST_FOREACH (MZIntensityPair& mziPair, mziPairsBinned) {
+  for (MZIntensityPair& mziPair : mziPairsBinned) {
     mziPair.intensity = sqrt(mziPair.intensity);
   }
   
@@ -41,7 +41,7 @@ void BinAndRank::binAndXCorrNormalize(std::vector<MZIntensityPair>& mziPairsIn,
   
   // normalize to regionMax and discard peaks below 0.05*globalMax
   double globalMax = *std::max_element(regionMax.begin(), regionMax.end());
-  BOOST_FOREACH (BinnedMZIntensityPair& mziPair, mziPairsBinned) {
+  for (BinnedMZIntensityPair& mziPair : mziPairsBinned) {
     if (mziPair.intensity / globalMax < 0.05) {
       mziPair.intensity = 0;
     } else {
@@ -76,7 +76,7 @@ void BinAndRank::binAndRank(std::vector<MZIntensityPair>& mziPairsIn, BinRanks& 
   BinSpectra::bin(mziPairsIn, mziPairsBinned);
   std::sort( mziPairsBinned.begin(), mziPairsBinned.end(), SpectrumHandler::greaterIntensity );
   unsigned int rank = 1;
-  BOOST_FOREACH (const BinnedMZIntensityPair& mziPair, mziPairsBinned) {
+  for (const BinnedMZIntensityPair& mziPair : mziPairsBinned) {
     mzRankMap[mziPair.binIdx] = rank;
     ++rank;
   }
@@ -87,7 +87,7 @@ void BinAndRank::binAndRegionRank(std::vector<MZIntensityPair>& mziPairsIn, BinR
   unsigned int maxBin = BinSpectra::bin(mziPairsIn, mziPairsBinned);
   std::sort( mziPairsBinned.begin(), mziPairsBinned.end(), SpectrumHandler::greaterIntensity );
   std::vector<unsigned int> rank(10);
-  BOOST_FOREACH (const BinnedMZIntensityPair& mziPair, mziPairsBinned) {
+  for (const BinnedMZIntensityPair& mziPair : mziPairsBinned) {
   //TODO: fix maxBin to only the first spectrum, otherwise the ranks spill over the regions
     mzRankMap[mziPair.binIdx] = ++rank[getRegion(mziPair.mz, maxBin)];
   }
@@ -98,7 +98,7 @@ void BinAndRank::binAndRank(std::vector<MZIntensityPair>& mziPairsIn, BinRankSco
   BinSpectra::bin(mziPairsIn, mziPairsBinned);
   std::sort( mziPairsBinned.begin(), mziPairsBinned.end(), SpectrumHandler::greaterIntensity );
   unsigned int rank = 1;
-  BOOST_FOREACH (const BinnedMZIntensityPair& mziPair, mziPairsBinned) {
+  for (const BinnedMZIntensityPair& mziPair : mziPairsBinned) {
     mzRankMap[mziPair.binIdx] = rankToScore(rank);
     ++rank;
     if (rank > 50) break;
@@ -106,7 +106,7 @@ void BinAndRank::binAndRank(std::vector<MZIntensityPair>& mziPairsIn, BinRankSco
 }
 
 void BinAndRank::normalizeRankScores(BinRankScores& rankScores) {
-  BOOST_FOREACH(BinRankScores::value_type& mzRankPair, rankScores) {
+  for (BinRankScores::value_type& mzRankPair : rankScores) {
     for (int i = (std::max)(0,(int)mzRankPair.first - 75); i <= (std::min)(2000,(int)mzRankPair.first + 75); ++i) {
       mzRankPair.second -= rankScores[i]/151;
     }
@@ -115,7 +115,7 @@ void BinAndRank::normalizeRankScores(BinRankScores& rankScores) {
 
 double BinAndRank::rankDotProduct(BinRanks& rankIn, BinRanks& rankFrom) {
   double dotProduct = 0;
-  BOOST_FOREACH(BinRanks::value_type& mzRankPair, rankIn) {
+  for (BinRanks::value_type& mzRankPair : rankIn) {
     dotProduct += rankToScore(mzRankPair.second) * rankToScore(rankFrom[mzRankPair.first]);
   }
   return dotProduct;
@@ -123,14 +123,14 @@ double BinAndRank::rankDotProduct(BinRanks& rankIn, BinRanks& rankFrom) {
 
 double BinAndRank::rankDotProduct(BinRankScores& rankIn, BinRankScores& rankFrom) {
   double dotProduct = 0;
-  BOOST_FOREACH(BinRankScores::value_type& mzRankPair, rankIn) {
+  for (BinRankScores::value_type& mzRankPair : rankIn) {
     dotProduct += mzRankPair.second * rankFrom[mzRankPair.first];
   }
   return dotProduct;
 }
 
 std::ostream &operator<<(std::ostream &out, std::vector<MZIntensityPair>& mziPairs) {
-  BOOST_FOREACH(const MZIntensityPair & mziPair, mziPairs) {
+  for (const MZIntensityPair & mziPair : mziPairs) {
     out << mziPair.mz << '\t' << mziPair.intensity << std::endl;
   }
   return out;

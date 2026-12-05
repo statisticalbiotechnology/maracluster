@@ -22,10 +22,6 @@ set PWIZ_COMMIT=10aac2d94868c4dc83f9ae5ac349a6970dc976af
 set BOOST_BASE=boost_1_86_0
 set ZLIB_BASE=zlib-1.2.3
 
-::: Boost asio library (note the additional %%% before %20 to prevent interpretation as a variable)
-set BOOST_ASIO_BASE=boost_asio_1_30_2
-set BOOST_ASIO_URL=https://sourceforge.net/projects/asio/files/asio/1.30.2%%%%20(Stable)/%BOOST_ASIO_BASE%.zip/download
-
 ::: Boost unordered library
 set BOOST_UNORDERED_BASE=unordered-boost-1.86.0
 set BOOST_UNORDERED_URL=https://github.com/boostorg/unordered/archive/refs/tags/boost-1.86.0.zip

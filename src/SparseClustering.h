@@ -28,8 +28,7 @@
 #include <iostream>
 #include <fstream>
 
-#include <boost/foreach.hpp>
-#include <boost/unordered/unordered_map.hpp>
+#include <unordered_map>
 
 #include "MatrixLoader.h"
 #include "PvalueTriplet.h"
@@ -78,7 +77,7 @@ class SparseClustering {
   SparseMatrix matrix_;
   std::map<ScanId, std::vector<ScanId> > clusters_;
   
-  boost::unordered_map<ScanId, ScanId> mergeRoots_;
+  std::unordered_map<ScanId, ScanId> mergeRoots_;
   std::vector<SparseMissingEdge> missingEdges_;
   
   virtual void loadNextEdges();
@@ -86,11 +85,11 @@ class SparseClustering {
   virtual bool edgesLeft();
   
   void getClusterMemberships(
-    boost::unordered_map<ScanId, ScanId>& clusterMemberships);
+    std::unordered_map<ScanId, ScanId>& clusterMemberships);
   void updateMissingEdges(
-    boost::unordered_map<ScanId, ScanId>& clusterMemberships);
+    std::unordered_map<ScanId, ScanId>& clusterMemberships);
   void addNewEdges(
-    boost::unordered_map<ScanId, ScanId>& clusterMemberships);
+    std::unordered_map<ScanId, ScanId>& clusterMemberships);
   void pruneEdges();
   
   void addNewEdge(const SparseMissingEdge& edge, size_t& idx);

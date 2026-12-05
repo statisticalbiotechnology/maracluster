@@ -22,9 +22,7 @@
 
 #include "BinaryFingerprintMethods.h"
 
-#include <boost/foreach.hpp>
-#include <boost/lexical_cast.hpp>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 
 namespace maracluster {
 
@@ -147,7 +145,7 @@ bool BinaryFingerprintMethods::parseBinaryFingerprint(const std::string& fprint,
 
 void BinaryFingerprintMethods::createThreadData(const unsigned int blocksize, const unsigned int dataset_size, const unsigned int active_iids_size)
 {
-  threads_ = new thread[n_threads_];
+  threads_ = new std::thread[n_threads_];
   thread_data_ = new ThreadData[n_threads_];
   
   for (unsigned int i=0; i!=n_threads_; ++i)
@@ -401,7 +399,7 @@ LongSize BinaryFingerprintMethods::strictUpperTriangularMatrixToArray(const Long
 
 bool BinaryFingerprintMethods::getNextComparisonIndex(LongSize& index)
 {
-  boost::mutex::scoped_lock lock(out_mutex_);
+  std::lock_guard<std::mutex> lock(out_mutex_);
   
   if (n_comparisons_ == 0)
   {
@@ -1211,7 +1209,7 @@ void BinaryFingerprintMethods::pairwiseSimilaritiesConnectedComponents(const uns
           
           ++edge_count;
           
-          boost::mutex::scoped_lock lock(out_mutex_);
+          std::lock_guard<std::mutex> lock(out_mutex_);
           ds->union_set(tmp_molecule_id, ii2_molecules_base + v);
         }
       }
@@ -1256,7 +1254,7 @@ void BinaryFingerprintMethods::pairwiseSimilaritiesConnectedComponents(const uns
           
           ++edge_count;
           
-          boost::mutex::scoped_lock lock(out_mutex_);
+          std::lock_guard<std::mutex> lock(out_mutex_);
           ds->union_set(tmp_molecule_id, ii2_molecules_base + v);
         }
       }
@@ -1301,7 +1299,7 @@ void BinaryFingerprintMethods::pairwiseSimilaritiesMedoids(const unsigned int ii
         // Calculate Tanimoto similarity as coeff = c / (a + b -c )
         coeff = c / ( (tmp_n_features + ii2_n_features[v]) - c );
         
-        boost::mutex::scoped_lock lock(out_mutex_);
+        std::lock_guard<std::mutex> lock(out_mutex_);
         dprec_sim_matrix_[ii2_molecules_base + v] += coeff;
         dprec_sim_matrix_[tmp_molecule_id] += coeff;
       }
@@ -1326,7 +1324,7 @@ void BinaryFingerprintMethods::pairwiseSimilaritiesMedoids(const unsigned int ii
         // Calculate Tanimoto similarity as coeff = c / (a + b -c )
         coeff = c / ( (tmp_n_features + ii2_n_features[v]) - c );
         
-        boost::mutex::scoped_lock lock(out_mutex_);
+        std::lock_guard<std::mutex> lock(out_mutex_);
         dprec_sim_matrix_[ii2_molecules_base + v] += coeff;
         dprec_sim_matrix_[tmp_molecule_id] += coeff;
       }
@@ -1487,7 +1485,7 @@ bool BinaryFingerprintMethods::pairwiseSimilarities(const vector<unsigned int>& 
   
   for (unsigned int i=0; i!=n_threads; ++i)
   {
-    threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::pairwiseSimilaritiesThread, this, i));
+    threads_[i] = std::thread(&BinaryFingerprintMethods::pairwiseSimilaritiesThread, this, i);
   }
   
   if (verbosity_ > 5)
@@ -1646,13 +1644,13 @@ bool BinaryFingerprintMethods::connectedComponents(const vector<unsigned int>& s
   {
     
     // STEP 1: Get connected components and member indices
-    boost::unordered_map<unsigned int, boost::unordered_map<unsigned int, unsigned int> > ccs_tmp;
-    boost::unordered_map<unsigned int, boost::unordered_map<unsigned int, unsigned int> >::iterator ccs_iter;
-    BOOST_FOREACH(Vertex current_vertex, vertices(sim_graph))
+    std::unordered_map<unsigned int, std::unordered_map<unsigned int, unsigned int> > ccs_tmp;
+    std::unordered_map<unsigned int, std::unordered_map<unsigned int, unsigned int> >::iterator ccs_iter;
+    for (Vertex current_vertex = 0; current_vertex < num_vertices(sim_graph); ++current_vertex)
     {
       if (ccs_tmp.find(ds->find_set(current_vertex)) == ccs_tmp.end())
       {
-        ccs_tmp[ds->find_set(current_vertex)] = boost::unordered_map<unsigned int, unsigned int>();
+        ccs_tmp[ds->find_set(current_vertex)] = std::unordered_map<unsigned int, unsigned int>();
       }
       
 //       ccs_tmp[ds->find_set(current_vertex)][current_vertex] = ccs_tmp[ds->find_set(current_vertex)].size();
@@ -1670,7 +1668,7 @@ bool BinaryFingerprintMethods::connectedComponents(const vector<unsigned int>& s
     }
     
     // STEP 3: Write information in return data structures
-    boost::unordered_map<unsigned int, unsigned int>::iterator cc_iter;
+    std::unordered_map<unsigned int, unsigned int>::iterator cc_iter;
     for (size_iter=cc_sizes.begin(); size_iter!=cc_sizes.end(); ++size_iter)
     {
       ccs.push_back(vector<unsigned int>(size_iter->first, 0));
@@ -1826,7 +1824,7 @@ bool BinaryFingerprintMethods::cutoffSearchLibrary(const float cutoff, const std
     
     for (unsigned int i=0; i!=n_threads; ++i)
     {
-      tmp_file_name = "tmp_file_" + boost::lexical_cast<std::string>(i);
+      tmp_file_name = "tmp_file_" + std::to_string(i);
       tmp_file_names.push_back(tmp_file_name);
       
       thread_data_[i].outfile_name = tmp_file_name;
@@ -1846,7 +1844,7 @@ bool BinaryFingerprintMethods::cutoffSearchLibrary(const float cutoff, const std
   unsigned int current_index = 0;
   for (unsigned int i=0; i!=n_threads; ++i)
   {
-    threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::pairwiseSimilaritiesThread, this, i));
+    threads_[i] = std::thread(&BinaryFingerprintMethods::pairwiseSimilaritiesThread, this, i);
   }
   
   if (verbosity_ > 5)
@@ -1943,7 +1941,7 @@ bool BinaryFingerprintMethods::cutoffSearch(const float cutoff, const std::strin
       
       for (unsigned int i=0; i!=n_threads_; ++i)
       {
-        tmp_file_name = "tmp_file_" + boost::lexical_cast<std::string>(i);
+        tmp_file_name = "tmp_file_" + std::to_string(i);
         tmp_file_names.push_back(tmp_file_name);
         
         thread_data_[i].outfile_name = tmp_file_name;
@@ -1989,7 +1987,7 @@ bool BinaryFingerprintMethods::cutoffSearch(const float cutoff, const std::strin
     // Increment index for lib_iindides
     ++current_index;
     
-    threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::cutoffSearchThread, this, i));
+    threads_[i] = std::thread(&BinaryFingerprintMethods::cutoffSearchThread, this, i);
   }
   
   if (verbosity_ > 5)
@@ -2366,14 +2364,14 @@ void BinaryFingerprintMethods::similarityMatrixFromClustersThread(const unsigned
     
     tmp_sum = 0.0;
     
-    BOOST_FOREACH(InvertedIndex *ii1, c1->c_members)
+    for (InvertedIndex *ii1 : c1->c_members)
     {
       ii1_n_molecules = ii1->n_molecules;
       
       if (ii1_n_molecules == 1)
       {
         // Iterate over all involved InvertedIndices from NNChainTip cluster
-        BOOST_FOREACH(InvertedIndex *ii2, c2->c_members)
+        for (InvertedIndex *ii2 : c2->c_members)
         {
           if (ii2->n_molecules == 1)
           {
@@ -2392,7 +2390,7 @@ void BinaryFingerprintMethods::similarityMatrixFromClustersThread(const unsigned
       else
       {
         // Iterate over all involved InvertedIndices from NNChainTip cluster
-        BOOST_FOREACH(InvertedIndex* ii2, c2->c_members)
+        for (InvertedIndex* ii2 : c2->c_members)
         {
           if (ii2->n_molecules == 1)
           {
@@ -2915,7 +2913,7 @@ void BinaryFingerprintMethods::averageLinkageParallel(Cluster*& root)
       
       for (unsigned int i=0; i!=n_threads_; ++i)
       {
-        threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::calculateParallelSimilaritiesThread, this, i));
+        threads_[i] = std::thread(&BinaryFingerprintMethods::calculateParallelSimilaritiesThread, this, i);
       }
       
       for (unsigned int i=0; i!=n_threads_; ++i)
@@ -2951,7 +2949,7 @@ void BinaryFingerprintMethods::averageLinkageParallel(Cluster*& root)
         thread_data_[i].uint_array[j] = 0;
       }
       
-      threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::calculateParallelSimilaritiesActivesThread, this, i));
+      threads_[i] = std::thread(&BinaryFingerprintMethods::calculateParallelSimilaritiesActivesThread, this, i);
     }
     
     for (unsigned int i=0; i!=n_threads_; ++i)
@@ -3405,7 +3403,7 @@ void BinaryFingerprintMethods::switchStorageMethod()
   
   // Create cluster indices to address the similarity matrix
   unsigned int tmp_index = 0;
-  BOOST_FOREACH(Cluster *c, vec_actives_)
+  for (Cluster *c : vec_actives_)
   {
     c->c_index = tmp_index++;
   }
@@ -3424,7 +3422,7 @@ void BinaryFingerprintMethods::switchStorageMethod()
   
   for (unsigned int i=0; i!=n_threads_; ++i)
   {
-    threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::similarityMatrixFromClustersThread, this, i));
+    threads_[i] = std::thread(&BinaryFingerprintMethods::similarityMatrixFromClustersThread, this, i);
   }
   
   for (unsigned int i=0; i!=n_threads_; ++i)
@@ -3435,9 +3433,9 @@ void BinaryFingerprintMethods::switchStorageMethod()
   destroyThreadData();
   
   // Free memory
-  BOOST_FOREACH(Cluster *c, vec_actives_)
+  for (Cluster *c : vec_actives_)
   {
-    BOOST_FOREACH(InvertedIndex *ii, c->c_members)
+    for (InvertedIndex *ii : c->c_members)
     {
       destroyInvertedIndex(ii);
     }
@@ -3484,7 +3482,7 @@ void BinaryFingerprintMethods::finalizeClustering()
   vector<Cluster*>::iterator leaf_iter;
   for (leaf_iter=leaf_clusters_.begin(); leaf_iter!=leaf_clusters_.end(); ++leaf_iter)
   {
-    BOOST_FOREACH(InvertedIndex *ii, (*leaf_iter)->c_members)
+    for (InvertedIndex *ii : (*leaf_iter)->c_members)
     {
       destroyInvertedIndex(ii);
     }
@@ -3494,14 +3492,14 @@ void BinaryFingerprintMethods::finalizeClustering()
   }
   leaf_clusters_.clear();
   
-  boost::unordered_set<InvertedIndex*> c_members;
+  std::unordered_set<InvertedIndex*> c_members;
   map<float, vector<Cluster*> >::iterator internal_it;
   for (internal_it=internal_clusters_.begin(); internal_it!=internal_clusters_.end(); ++internal_it)
   {
     for (unsigned int i=0; i!= internal_it->second.size(); ++i)
     {
       c_members = internal_it->second[i]->c_members;
-      BOOST_FOREACH(InvertedIndex *ii, c_members)
+      for (InvertedIndex *ii : c_members)
       {
         destroyInvertedIndex(ii);
       }
@@ -3596,7 +3594,7 @@ BinaryFingerprintMethods::Cluster* BinaryFingerprintMethods::mergeClusters(Clust
         thread_data_[i].last = thread_data_[i].first + batch_size;
       }
       
-      threads_[i] = thread(boost::bind(&BinaryFingerprintMethods::similarityUpdateAverageLinkageThread, this, i, merged_cluster));
+      threads_[i] = std::thread(&BinaryFingerprintMethods::similarityUpdateAverageLinkageThread, this, i, merged_cluster);
     }
     
     for (unsigned int i=0; i!=n_threads; ++i)

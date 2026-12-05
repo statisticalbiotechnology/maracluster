@@ -31,7 +31,7 @@ const unsigned int BinSpectra::kMaxRank = 3u;
 unsigned int BinSpectra::bin(std::vector<MZIntensityPair>& mziPairsIn, std::vector<BinnedMZIntensityPair>& mziPairsBinned) {
   unsigned int lastBin = 0;
   double acc = 0.0;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairsIn) {
+  for (const MZIntensityPair& mziPair : mziPairsIn) {
     unsigned int currentBin = getBin(mziPair.mz);
     if (currentBin == lastBin) {
       acc = (std::max)(mziPair.intensity, acc);
@@ -49,7 +49,7 @@ unsigned int BinSpectra::bin(std::vector<MZIntensityPair>& mziPairsIn, std::vect
 unsigned int BinSpectra::binDense(std::vector<MZIntensityPair>& mziPairsIn, std::vector<BinnedMZIntensityPair>& mziPairsBinned) {
   unsigned int lastBin = 0;
   double acc = 0.0;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairsIn) {
+  for (const MZIntensityPair& mziPair : mziPairsIn) {
     unsigned int currentBin = getBin(mziPair.mz);
     
     unsigned int emptyBin = lastBin + 1;
@@ -72,7 +72,7 @@ unsigned int BinSpectra::binDense(std::vector<MZIntensityPair>& mziPairsIn, std:
 
 void BinSpectra::binBinary(std::vector<MZIntensityPair>& mziPairsIn, std::vector<unsigned int>& peakBins, double intThresh) {
   unsigned int lastBin = 0;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairsIn) {
+  for (const MZIntensityPair& mziPair : mziPairsIn) {
     if (mziPair.intensity > intThresh) {
       unsigned int currentBin = getBin(mziPair.mz);
       if (currentBin != lastBin) {
@@ -91,7 +91,7 @@ void BinSpectra::binBinaryTruncated(std::vector<MZIntensityPair>& mziPairs, std:
   std::sort( mziPairs.begin(), mziPairs.end(), SpectrumHandler::greaterIntensity );
   unsigned int peakCnt = 0;
   double maxIntensity = mziPairs.begin()->intensity;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairs) {
+  for (const MZIntensityPair& mziPair : mziPairs) {
     if (mziPair.mz < precMass) {
       unsigned int bin = getBin(mziPair.mz);
       if (!peakFound[bin]) {
@@ -111,7 +111,7 @@ void BinSpectra::binBinaryTruncated(std::vector<MZIntensityPair>& mziPairs, std:
   peakBins.clear();
   std::sort( mziPairs.begin(), mziPairs.end(), SpectrumHandler::greaterIntensity );
   unsigned int peakCnt = 0;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairs) {
+  for (const MZIntensityPair& mziPair : mziPairs) {
     if (mziPair.mz < precMass) {
       unsigned int bin = getBin(mziPair.mz);
       if (!peakFound[bin]) {
@@ -133,7 +133,7 @@ void BinSpectra::binBinaryPeakPicked(std::vector<MZIntensityPair>& mziPairs, std
   std::sort( mziPairs.begin(), mziPairs.end(), SpectrumHandler::greaterIntensity );
   peakBins.clear();
   unsigned int peakCnt = 0;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairs) {
+  for (const MZIntensityPair& mziPair : mziPairs) {
     if (mziPair.mz < precMass) {
       unsigned int bin = getBin(mziPair.mz);
       
@@ -159,10 +159,10 @@ void BinSpectra::binBinaryPeakPicked(std::vector<MZIntensityPair>& mziPairs, std
 
 void BinSpectra::printIntensities(std::vector<BinnedMZIntensityPair>& mziPairsBinned) {
   std::vector<double> intensities(2000);
-  BOOST_FOREACH (BinnedMZIntensityPair& mziPair, mziPairsBinned) {
+  for (BinnedMZIntensityPair& mziPair : mziPairsBinned) {
 		intensities[mziPair.binIdx] = mziPair.intensity;
 	}
-	BOOST_FOREACH (double intensity, intensities) {
+	for (double intensity : intensities) {
 	  std::cout << intensity << "\t";
 	}
 	std::cout << std::endl;

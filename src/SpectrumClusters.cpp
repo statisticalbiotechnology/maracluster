@@ -24,7 +24,7 @@ void SpectrumClusters::printClusters(
     const std::string& scanInfoFN, const std::string& resultBaseFN,
     const std::string& scanTitleFN, bool addSpecIds) {
   std::vector<PvalueTriplet> pvals;
-  BOOST_FOREACH (const std::string& pvalTreeFN, pvalTreeFNs) {
+  for (const std::string& pvalTreeFN : pvalTreeFNs) {
     readPvalTree(pvalTreeFN, pvals);
   }
   std::sort(pvals.begin(), pvals.end());
@@ -40,7 +40,7 @@ void SpectrumClusters::printClusters(
     if (Globals::fileExists(scanTitleFN)) {
       std::vector<ScanIdExtended> scanTitles;
       TsvInterface::read<ScanIdExtended>(scanTitleFN, scanTitles);
-      BOOST_FOREACH (const ScanIdExtended st, scanTitles) {
+      for (const ScanIdExtended st : scanTitles) {
         scanTitleMap_[st.scanId] = st.title;
       }
     } else if (Globals::VERB > 1) {
@@ -86,7 +86,7 @@ void SpectrumClusters::createClusterings(
   std::map<ScanId, std::vector<ScanId> > clusters;
   std::map<ScanId, ScanId> mergeRoots;
   
-  BOOST_FOREACH (PvalueTriplet& pvalTriplet, pvals) {
+  for (PvalueTriplet& pvalTriplet : pvals) {
     while (pvalTriplet.pval > clusterThresholds.at(thresholdIdx)) {
       std::string resultFN = getClusterFN(resultBaseFN, clusterThresholds.at(thresholdIdx));
       writeClusters(clusters, fileList, resultFN);
@@ -123,7 +123,7 @@ void SpectrumClusters::createClusterings(
         clusters[pvalTriplet.scannr1].end(),
         clusters[pvalTriplet.scannr2].begin(),
         clusters[pvalTriplet.scannr2].end());
-    BOOST_FOREACH (ScanId scannr, clusters[pvalTriplet.scannr2]) {
+    for (ScanId scannr : clusters[pvalTriplet.scannr2]) {
       mergeRoots[scannr] = pvalTriplet.scannr1;
     }
     clusters.erase(pvalTriplet.scannr2);
@@ -144,7 +144,7 @@ std::string SpectrumClusters::getClusterFN(
     const std::string resultBaseFN, double threshold) {
   int negIntThreshold = -1*static_cast<int>(threshold);
   std::string resultFN = resultBaseFN + "p" +
-      boost::lexical_cast<std::string>(negIntThreshold) + ".tsv";
+      std::to_string(negIntThreshold) + ".tsv";
   return resultFN;
 }
 

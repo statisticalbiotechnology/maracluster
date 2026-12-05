@@ -27,9 +27,9 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graph_traits.hpp>
 #include <boost/graph/incremental_components.hpp>
-#include <boost/thread/mutex.hpp>
-#include <boost/thread/thread.hpp>
-#include <boost/unordered_set.hpp>
+#include <mutex>
+#include <thread>
+#include <unordered_set>
 
 #include <map>
 #include <set>
@@ -383,7 +383,7 @@ namespace BALL {
         double predecessor_sim_sum;
         
         // Inverted indices of all leaf molecules within this cluster.
-        boost::unordered_set<InvertedIndex*> c_members;
+        std::unordered_set<InvertedIndex*> c_members;
         
         // Vector of pointers to FingerprintFeatures in lib_features_ of all leaf molecules within this cluster.
         std::vector<const std::vector<unsigned short>* > leaf_members;
@@ -459,13 +459,13 @@ namespace BALL {
       /**
        * Array to store executed BOOST threads.
        */
-      boost::thread* threads_;
+      std::thread* threads_;
       
       
       /**
        * Boost mutual exclusion variable to secure parallel execution during different tasks.
        */
-      boost::mutex out_mutex_;
+      std::mutex out_mutex_;
       
       
       /**
