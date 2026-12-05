@@ -22,9 +22,6 @@ set PWIZ_COMMIT=10aac2d94868c4dc83f9ae5ac349a6970dc976af
 set BOOST_BASE=boost_1_86_0
 set ZLIB_BASE=zlib-1.2.3
 
-::: Boost unordered library
-set BOOST_UNORDERED_BASE=unordered-boost-1.86.0
-set BOOST_UNORDERED_URL=https://github.com/boostorg/unordered/archive/refs/tags/boost-1.86.0.zip
 
 ::: NSIS (note the additional %%% before %20 to prevent interpretation as a variable)
 set NSIS_URL=https://sourceforge.net/projects/nsis/files/NSIS%%%%203/3.11/nsis-3.11-setup.exe/download

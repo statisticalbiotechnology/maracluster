@@ -50,15 +50,6 @@ class Spectra {
   
   inline std::vector<Spectrum>& getSpectra() { return spectra_; }
   
-  // Reading a batchspectrum inputfile for fingerprint similarities
-  bool readFingerprints(std::string& input_file, 
-      std::vector<std::vector<unsigned short> >& mol_features, 
-      std::vector<ScanId>& mol_identifiers, 
-      std::vector<float>& prec_masses);
-  bool readFingerprints(
-      std::vector<std::vector<unsigned short> >& mol_features, 
-      std::vector<ScanId>& mol_identifiers, 
-      std::vector<float>& prec_masses);
   
   inline static bool lessPrecMz(const Spectrum& a, 
     const Spectrum& b) { return (a.precMz < b.precMz) || (a.precMz == b.precMz && a.scannr < b.scannr); }

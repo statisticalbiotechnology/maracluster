@@ -26,10 +26,6 @@ if(TARBALL_BUILD)
   add_definitions(-DTARBALL_BUILD) # triggers if statements in CPack.txt
 endif(TARBALL_BUILD)
 
-option(FINGERPRINT_FILTER "Use pre-filtering of spectrum pairs by their fragment fingerprints." OFF)
-if(FINGERPRINT_FILTER)
-  add_definitions(-DFINGERPRINT_FILTER) # triggers ifdef statements in the C++ code
-endif(FINGERPRINT_FILTER)
 
 option(DOT_PRODUCT "Use dot product similarity measure instead of p values." OFF)
 if(DOT_PRODUCT)
@@ -64,7 +60,6 @@ MESSAGE( STATUS
 )
 
 MESSAGE( STATUS "MARACLUSTER options:" )
-MESSAGE( STATUS "FINGERPRINT_FILTER = ${FINGERPRINT_FILTER}")
 MESSAGE( STATUS "DOT_PRODUCT = ${DOT_PRODUCT}")
 MESSAGE( STATUS "SINGLE_LINKAGE = ${SINGLE_LINKAGE}")
 MESSAGE( STATUS "VENDOR_SUPPORT = ${VENDOR_SUPPORT}")

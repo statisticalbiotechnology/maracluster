@@ -44,9 +44,6 @@
 
 #include "SparsePoisonedClustering.h"
 
-#ifdef FINGERPRINT_FILTER
-  #include "BinaryFingerprintMethods.h"
-#endif
 
 namespace maracluster {
 
@@ -113,11 +110,6 @@ class PvalueVectors {
   void batchCalculatePvalues();
   void batchCalculateAndClusterPvalues(const std::string& resultTreeFN, 
                                        const std::string& scanInfoFN);
-  void readFingerprints(
-    std::vector<std::vector<unsigned short> >& mol_features, 
-    std::vector<ScanId>& mol_identifiers, 
-    std::vector<float>& prec_masses);
-  void batchCalculatePvaluesJaccardFilter();
   void batchCalculatePvaluesLibrarySearch(
     std::vector<Spectrum>& querySpectra);
   
