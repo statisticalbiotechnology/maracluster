@@ -38,7 +38,7 @@ const std::map<unsigned int, unsigned int>& PeakCountMatrix::getRow(unsigned int
 }
 void PeakCountMatrix::getRowIndices(std::vector<unsigned int>& rowIndices) const {
   rowIndices.clear();
-  BOOST_FOREACH(PeakCountMatrixRow row, peakCountMap) {
+  for (PeakCountMatrixRow row : peakCountMap) {
     rowIndices.push_back(row.first);
   }
 }
@@ -46,7 +46,7 @@ void PeakCountMatrix::getRowIndices(std::vector<unsigned int>& rowIndices) const
 unsigned int PeakCountMatrix::getRowPeakCount(unsigned int row, unsigned int maxBin) const {
   unsigned int rowPeakCount = 0;
   if (peakCountMap.find(row) != peakCountMap.end()) {
-    BOOST_FOREACH(ColumnValuePair cvPair, peakCountMap.find(row)->second) {
+    for (ColumnValuePair cvPair : peakCountMap.find(row)->second) {
       if (cvPair.first < maxBin) {
         rowPeakCount += cvPair.second;
       } else {
@@ -58,18 +58,18 @@ unsigned int PeakCountMatrix::getRowPeakCount(unsigned int row, unsigned int max
 }
 
 void PeakCountMatrix::add(PeakCountMatrix& other) {
-  BOOST_FOREACH(PeakCountMatrixRow row, other.getMatrix()) {
+  for (PeakCountMatrixRow row : other.getMatrix()) {
     unsigned int rowIdx = row.first;
-    BOOST_FOREACH(ColumnValuePair cvPair, row.second) {
+    for (ColumnValuePair cvPair : row.second) {
       add(rowIdx, cvPair.first, cvPair.second);
     }
   }
 }
 
 void PeakCountMatrix::subtract(PeakCountMatrix& other) {
-  BOOST_FOREACH(PeakCountMatrixRow row, other.getMatrix()) {
+  for (PeakCountMatrixRow row : other.getMatrix()) {
     unsigned int rowIdx = row.first;
-    BOOST_FOREACH(ColumnValuePair cvPair, row.second) {
+    for (ColumnValuePair cvPair : row.second) {
       subtract(rowIdx, cvPair.first, cvPair.second);
     }
   }
@@ -84,7 +84,7 @@ unsigned int SpectrumCountVector::get(unsigned int row) const {
 
 void SpectrumCountVector::getRowIndices(std::vector<unsigned int>& rowIndices) const {
   rowIndices.clear();
-  BOOST_FOREACH(SpecCountMapRow row, specCountMap) {
+  for (SpecCountMapRow row : specCountMap) {
     rowIndices.push_back(row.first);
   }
 }
@@ -92,7 +92,7 @@ void SpectrumCountVector::getRowIndices(std::vector<unsigned int>& rowIndices) c
 void SpectrumCountVector::add(SpectrumCountVector& other) {
   std::vector<unsigned int> rowIndices;
   other.getRowIndices(rowIndices);
-  BOOST_FOREACH(unsigned int rowIdx, rowIndices) {
+  for (unsigned int rowIdx : rowIndices) {
     add(rowIdx, other.get(rowIdx));
   }
 }
@@ -100,7 +100,7 @@ void SpectrumCountVector::add(SpectrumCountVector& other) {
 void SpectrumCountVector::subtract(SpectrumCountVector& other) {
   std::vector<unsigned int> rowIndices;
   other.getRowIndices(rowIndices);
-  BOOST_FOREACH(unsigned int rowIdx, rowIndices) {
+  for (unsigned int rowIdx : rowIndices) {
     subtract(rowIdx, other.get(rowIdx));
   }
 }
@@ -126,7 +126,7 @@ void PeakCounts::addSpectrum(std::vector<unsigned int>& peakBins, const double p
   unsigned int precursorBin = getPrecBin(precMz);
   specCountVectors.at(chargeBin).add(precursorBin, 1);
   
-  BOOST_FOREACH (const unsigned int bin, peakBins) {
+  for (const unsigned int bin : peakBins) {
     if (relativeToPrecMz) {
       peakCountMatrices.at(chargeBin).add(0, getRelPeakBin(bin, precMz, peakBinWidth), 1);
     } else {
@@ -151,7 +151,7 @@ void PeakCounts::addSpectrum(std::vector<BinnedMZIntensityPair>& mziPairs, const
   specCountVectors.at(chargeBin).add(precursorBin, 1);
   
   if (truncatePeaks) std::sort( mziPairs.begin(), mziPairs.end(), SpectrumHandler::greaterIntensity );
-  BOOST_FOREACH (const BinnedMZIntensityPair& mziPairBinned, mziPairs) {
+  for (const BinnedMZIntensityPair& mziPairBinned : mziPairs) {
     if (mziPairBinned.intensity > intThresh) {
       if (relativeToPrecMz) {
         peakCountMatrices.at(chargeBin).add(0, getRelPeakBin(mziPairBinned.mz, precMz, peakBinWidth), 1);
@@ -251,7 +251,7 @@ void PeakCounts::generatePeakDistribution(double precMz, unsigned int charge,
     if (rowPeakCount > 0u) {
       double multFactor = static_cast<double>(numQueryPeaks * specCount) / rowPeakCount; // correction for spectra not containing maxScoringPeaks
       //std::cerr << multFactor << std::endl;
-      BOOST_FOREACH (PeakCountMatrix::ColumnValuePair colValPair, peakCountMatrices.at(chargeBin).getRow(precBin)) {
+      for (PeakCountMatrix::ColumnValuePair colValPair : peakCountMatrices.at(chargeBin).getRow(precBin)) {
         unsigned int col = colValPair.first;
         unsigned int value = colValPair.second;
         
@@ -263,7 +263,7 @@ void PeakCounts::generatePeakDistribution(double precMz, unsigned int charge,
   }
 
   //std::cerr << "Num spectra: " << totalSpecCount << std::endl;
-  BOOST_FOREACH (double & peakProb, peakCountSum) {
+  for (double & peakProb : peakCountSum) {
     peakProb /= totalSpecCount;
   }
 
@@ -305,9 +305,9 @@ void PeakCounts::generateRelativePeakDistribution(unsigned int charge, PeakDistr
   
   std::vector<unsigned int> peakCountSum(maxPeakBin, priorCount);
   
-  BOOST_FOREACH (PeakCountMatrix::PeakCountMatrixRow matrixRow, peakCountMatrices.at(chargeBin).getMatrixConst()) {
+  for (PeakCountMatrix::PeakCountMatrixRow matrixRow : peakCountMatrices.at(chargeBin).getMatrixConst()) {
     double precMz = getPrecMz(matrixRow.first);
-    BOOST_FOREACH (PeakCountMatrix::ColumnValuePair colValPair, matrixRow.second) {
+    for (PeakCountMatrix::ColumnValuePair colValPair : matrixRow.second) {
       unsigned int fracPeakBin = getRelPeakBin(colValPair.first, precMz, fracPeakBinWidth);
       unsigned int value = colValPair.second;
       
@@ -386,7 +386,7 @@ void PeakCounts::print(const std::string& resultBaseFN) {
   for (unsigned int charge = 1; charge <= getMaxCharge(); 
        ++charge) {
     std::string resultFN = resultBaseFN +  
-        boost::lexical_cast<std::string>(charge) + ".txt";
+        std::to_string(charge) + ".txt";
     std::ofstream resultStream(resultFN.c_str());
     print(resultStream, charge);
   }

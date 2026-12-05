@@ -26,8 +26,6 @@
 #include <cstdint>
 
 #include "pwiz/data/msdata/MSDataFile.hpp"
-#include <boost/lexical_cast.hpp>
-#include <boost/foreach.hpp>
 
 #include "SpectrumHandler.h"
 #include "MZIntensityPair.h"

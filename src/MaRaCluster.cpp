@@ -469,7 +469,7 @@ int MaRaCluster::processOverlapBatches(
     int error = processOverlapBatch(overlapBatches[overlapIdx], overlapIdx, mergeOffset);
     if (error != EXIT_SUCCESS) return error;
     
-    std::string resultTreeFN = outputFolder_ + "/overlap." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalue_tree.tsv";
+    std::string resultTreeFN = outputFolder_ + "/overlap." + std::to_string(overlapIdx) + ".pvalue_tree.tsv";
     pvalTreeFNs.push_back(resultTreeFN);
   }
   
@@ -478,9 +478,9 @@ int MaRaCluster::processOverlapBatches(
 
 int MaRaCluster::processOverlapBatch(OverlapBatch& overlapBatch, 
     const unsigned int overlapIdx, const unsigned int mergeOffset) {
-  std::string pvaluesFN = outputFolder_ + "/overlap." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalues.dat";
-  std::string resultTreeFN = outputFolder_ + "/overlap." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalue_tree.tsv";
-  std::string matrixFN = outputFolder_ + "/poisoned." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalues.dat";
+  std::string pvaluesFN = outputFolder_ + "/overlap." + std::to_string(overlapIdx) + ".pvalues.dat";
+  std::string resultTreeFN = outputFolder_ + "/overlap." + std::to_string(overlapIdx) + ".pvalue_tree.tsv";
+  std::string matrixFN = outputFolder_ + "/poisoned." + std::to_string(overlapIdx) + ".pvalues.dat";
   if (!overlapBatch.tailPvecFile.empty() && !overlapBatch.headPvecFile.empty()) {
     if (!Globals::fileExists(pvaluesFN)) {
       PvalueVectors pvecs(pvaluesFN, precursorTolerance_, precursorToleranceDa_, dbPvalThreshold_);
@@ -501,7 +501,7 @@ int MaRaCluster::processOverlapBatch(OverlapBatch& overlapBatch,
   
   if (Globals::VERB > 2) {
     std::cerr << "Clustering overlap batch " << overlapIdx << ":" << std::endl;
-    BOOST_FOREACH (const std::string& s, overlapBatch.pvalFNs) {
+    for (const std::string& s : overlapBatch.pvalFNs) {
       std::cerr << "  " << s << std::endl;
     }
   }

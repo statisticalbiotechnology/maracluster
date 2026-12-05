@@ -16,6 +16,8 @@
 
 #include "SpectrumHandler.h"
 
+#include <sstream>
+
 namespace maracluster {
 
 unsigned int SpectrumHandler::getScannr(pwiz::msdata::SpectrumPtr s) {
@@ -48,9 +50,9 @@ unsigned int SpectrumHandler::getScannr(pwiz::msdata::SpectrumPtr s) {
 }
 
 void SpectrumHandler::setScannr(pwiz::msdata::SpectrumPtr s, unsigned int scanNr) {
-  std::string id = "scan=" + boost::lexical_cast<std::string>(scanNr);
+  std::string id = "scan=" + std::to_string(scanNr);
   s->id = id;
-  s->set(pwiz::msdata::MS_spectrum_title, id + "\nSCANS=" + boost::lexical_cast<std::string>(scanNr)); // sets the TITLE attribute in mgf files, HACK for SCANS field since ProteoWizard does not seem to have support for it
+  s->set(pwiz::msdata::MS_spectrum_title, id + "\nSCANS=" + std::to_string(scanNr)); // sets the TITLE attribute in mgf files, HACK for SCANS field since ProteoWizard does not seem to have support for it
 }
 
 void SpectrumHandler::setScannr(pwiz::msdata::SpectrumPtr s, const ScanId& scanId) {
@@ -87,7 +89,7 @@ double SpectrumHandler::getSNR(std::vector<MZIntensityPair>& mziPairs) {
 }
 
 void SpectrumHandler::scaleIntensities(std::vector<MZIntensityPair>& mziPairs, double scaling) {
-	BOOST_FOREACH (MZIntensityPair& mziPair, mziPairs) {
+	for (MZIntensityPair& mziPair : mziPairs) {
 		mziPair.intensity *= scaling;
 	}
 }
@@ -100,7 +102,7 @@ void SpectrumHandler::normalizeIntensitiesSNR(std::vector<MZIntensityPair>& mziP
   double SNR = getSNR(mziPairs);
   double maxInt = getMaxIntensity(mziPairs);
   double multiplicity = static_cast<unsigned int>(SNR/10) + 1;
-  BOOST_FOREACH (MZIntensityPair& mziPair, mziPairs) {
+  for (MZIntensityPair& mziPair : mziPairs) {
 		mziPair.intensity *= multiplicity*SNR/maxInt;
 		mziPair.multiplicity = multiplicity;
 	}
@@ -108,26 +110,26 @@ void SpectrumHandler::normalizeIntensitiesSNR(std::vector<MZIntensityPair>& mziP
 
 void SpectrumHandler::normalizeIntensitiesMSCluster(std::vector<MZIntensityPair>& mziPairs) {
   double totalPeakIntensity = 0.0;
-  BOOST_FOREACH (const MZIntensityPair& mziPair, mziPairs) {
+  for (const MZIntensityPair& mziPair : mziPairs) {
 		totalPeakIntensity += mziPair.intensity;
 	}
 
 	const float normalizationValue = 1000.0 / totalPeakIntensity;
 
-	BOOST_FOREACH (MZIntensityPair& mziPair, mziPairs) {
+	for (MZIntensityPair& mziPair : mziPairs) {
 		mziPair.intensity *= normalizationValue;
 	}
 }
 
 void SpectrumHandler::printIntensities(std::vector<MZIntensityPair>& mziPairs) {
-  BOOST_FOREACH (MZIntensityPair& mziPair, mziPairs) {
+  for (MZIntensityPair& mziPair : mziPairs) {
 		std::cout << mziPair.mz << "\t" << mziPair.intensity << std::endl;
 	}
 }
 
 void SpectrumHandler::convertMSDataMZIntensityPairs(std::vector<pwiz::msdata::MZIntensityPair>& MSDataMziPairs, std::vector<MZIntensityPair>& mziPairs) {
   mziPairs.clear();
-  BOOST_FOREACH(pwiz::msdata::MZIntensityPair MSDataMziPair, MSDataMziPairs) {
+  for (pwiz::msdata::MZIntensityPair MSDataMziPair : MSDataMziPairs) {
     if (MSDataMziPair.intensity > 0) {
       mziPairs.push_back(MZIntensityPair(MSDataMziPair));
     }
@@ -136,7 +138,7 @@ void SpectrumHandler::convertMSDataMZIntensityPairs(std::vector<pwiz::msdata::MZ
 
 void SpectrumHandler::convertMSDataMZIntensityPairs(std::vector<MZIntensityPair>& mziPairs, std::vector<pwiz::msdata::MZIntensityPair>& MSDataMziPairs) {
   MSDataMziPairs.clear();
-  BOOST_FOREACH(MZIntensityPair mziPair, mziPairs) {
+  for (MZIntensityPair mziPair : mziPairs) {
     if (mziPair.intensity > 0) {
       MSDataMziPairs.push_back(pwiz::msdata::MZIntensityPair(mziPair.mz, mziPair.intensity));
     }
@@ -191,7 +193,7 @@ void SpectrumHandler::setMassChargeCandidates(pwiz::msdata::SpectrumPtr s,
       s->precursors.at(0).activation.set(pwiz::cv::MS_dissociation_method);
     }
     s->precursors.at(0).selectedIons.clear();
-    BOOST_FOREACH (const MassChargeCandidate& mcc, mccs) {
+    for (const MassChargeCandidate& mcc : mccs) {
       s->precursors.at(0).selectedIons.push_back(
           pwiz::msdata::SelectedIon(mcc.precMz, mcc.charge));
       // used by ms2 output format for EZ lines
@@ -254,7 +256,10 @@ void SpectrumHandler::replaceCvParam(pwiz::msdata::ParamContainer& pc,
   if (itr == pc.cvParams.end()) {
     pc.set(cvid, value, unit);
   } else {
-    itr->value = boost::lexical_cast<std::string>(value);
+    std::ostringstream valueStream;
+    valueStream.precision(17); // round-trip precision, as boost::lexical_cast did
+    valueStream << value;
+    itr->value = valueStream.str();
     itr->units = unit;
   }
 }

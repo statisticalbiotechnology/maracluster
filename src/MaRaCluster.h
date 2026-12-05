@@ -30,7 +30,7 @@
 
 #include <boost/filesystem.hpp>
 #include <boost/asio.hpp>
-#include <boost/functional/hash_fwd.hpp>
+#include <boost/functional/hash.hpp>
 
 #include "Option.h"
 #include "PvalueCalculator.h"

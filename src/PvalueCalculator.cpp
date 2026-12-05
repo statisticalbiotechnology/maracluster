@@ -50,7 +50,7 @@ void PvalueCalculator::initFromPeakBins(
   
   std::vector<unsigned int> originalPeakBins;
   originalPeakBins.swap(peakBins_);
-  BOOST_FOREACH (const unsigned int mzBin, originalPeakBins) {
+  for (const unsigned int mzBin : originalPeakBins) {
     if (mzBin >= peakDist.size()) break;
     double peakProb = peakDist.at(mzBin);
     if (peakProb > kMinProb && peakProb < kMaxProb) {
@@ -101,7 +101,7 @@ void PvalueCalculator::computePvalVector(
   // calculate the vector x and the sum of log(pi)
   std::vector<double> x;
   double sumLogP = 0.0;
-  BOOST_FOREACH(double pi, peakProbs) {
+  for (double pi : peakProbs) {
     if (pi >= 0.5) {
       throw std::runtime_error("Found a probability >= 0.5, this will result in an error in pvalue calculation.");
     }
@@ -115,7 +115,7 @@ void PvalueCalculator::computePvalVector(
   double k = 0.0;
   if (x.size() > 0) {
     k = *std::max_element(x.begin(), x.end()) / probDiscretizationLevels_;
-    BOOST_FOREACH(double xi, x) {
+    for (double xi : x) {
       unsigned int li = static_cast<unsigned int>(round(xi/k));
       peakScores_.push_back(li);
       if (li == 0) {
@@ -248,7 +248,7 @@ void PvalueCalculator::computePvalVectorPolyfit(
 	permutation_matrix<int> pert(oXtXMatrix.size1());
 	const std::size_t singular = lu_factorize(oXtXMatrix, pert);
 	// must be singular
-	BOOST_ASSERT( singular == 0 );
+	assert( singular == 0 );
 
 	// backsubstitution
 	lu_substitute(oXtXMatrix, pert, oXtYMatrix);
@@ -310,10 +310,12 @@ void PvalueCalculator::serialize(std::string& polyfitString, std::string& peakSc
     std::cerr << "Warning: empty vectors in pvalue calculation serialization. " 
               << polyfit_.size() << " " << peakBins_.size() << " " << peakScores_.size() << std::endl;
   }
-  polyfitString = "";
-  BOOST_FOREACH (double coeff, polyfit_) {
-    polyfitString += boost::lexical_cast<std::string>(coeff) + " ";
+  std::ostringstream polyfitStream;
+  polyfitStream.precision(17); // round-trip precision, as boost::lexical_cast did
+  for (double coeff : polyfit_) {
+    polyfitStream << coeff << " ";
   }
+  polyfitString = polyfitStream.str();
   polyfitString.substr(0, polyfitString.size() - 1); // remove last space
   
   peakScorePairsString = "";
@@ -321,8 +323,8 @@ void PvalueCalculator::serialize(std::string& polyfitString, std::string& peakSc
     std::cerr << "Error: peak location and peak score vectors are not of same length" << std::endl;
   
   for (unsigned int j = 0; j < peakScores_.size(); ++j) {
-    peakScorePairsString += boost::lexical_cast<std::string>(peakBins_[j]) + " " 
-                          + boost::lexical_cast<std::string>(peakScores_[j]) + " ";
+    peakScorePairsString += std::to_string(peakBins_[j]) + " " 
+                          + std::to_string(peakScores_[j]) + " ";
   }
   peakScorePairsString.substr(0, peakScorePairsString.size() - 1); // remove last space
 }
@@ -505,7 +507,7 @@ bool PvalueCalculator::binaryPeakMatchUnitTest() {
   std::vector<bool> b(d1.size());
   pvalCalc.binaryMatchPeakBins(d2, b);
     
-  BOOST_FOREACH(bool a, b) {
+  for (bool a : b) {
     if (a) ++acc;
   }
   

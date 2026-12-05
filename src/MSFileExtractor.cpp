@@ -69,8 +69,7 @@ void MSFileExtractor::getScanIdsByFile(
             combineSets_.front().scans.end());
   
   scanIdsByFile.resize(fileList_.getFilePaths().size());        
-  BOOST_FOREACH (const ScanId& scannr, 
-                 combineSets_.front().scans) {
+  for (const ScanId& scannr : combineSets_.front().scans) {
     unsigned int fileIdx = fileList_.getFileIdx(scannr);
     scanIdsByFile[fileIdx].push_back(scannr);
   }
@@ -132,7 +131,7 @@ void MSFileExtractor::extractToBatchSpectrumList(
     MSDataFile msd(filepath, &readerList);
     SpectrumListPtr sl = msd.run.spectrumListPtr;
     
-    BOOST_FOREACH (const ScanId scanId, scanIdsByFile[fileIdx]) {
+    for (const ScanId scanId : scanIdsByFile[fileIdx]) {
       size_t result = getSpectrumIdxFromScannr(sl, scanId.scannr);
       SpectrumPtr s = sl->spectrum(result, true);
       
@@ -145,7 +144,7 @@ void MSFileExtractor::extractToBatchSpectrumList(
       int chargeUncertainty = 0;
       SpectrumHandler::getMassChargeCandidates(s, mccs, chargeUncertainty);
       
-      BOOST_FOREACH (MassChargeCandidate& mcc, mccs) {
+      for (MassChargeCandidate& mcc : mccs) {
         int minCharge = (std::max)(static_cast<int>(mcc.charge) - static_cast<int>(chargeErrorTolerance_), 1);
         int maxCharge = mcc.charge + chargeErrorTolerance_;
         float precMz = SpectrumHandler::calcPrecMz(mcc.mass, mcc.charge);

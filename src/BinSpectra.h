@@ -21,7 +21,6 @@
 #include <iostream>
 #include <cstring>
 
-#include <boost/foreach.hpp>
 
 #include "MZIntensityPair.h"
 #include "SpectrumHandler.h"

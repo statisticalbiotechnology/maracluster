@@ -19,7 +19,8 @@
 
 #include <ostream>
 
-#include <boost/functional/hash.hpp>
+#include <cstddef>
+#include <functional>
 
 namespace maracluster {
 
@@ -56,5 +57,11 @@ std::ostream& operator<<(std::ostream& stream, const ScanIdExtended& si);
 std::istream& operator>>(std::istream& stream, ScanIdExtended& si);
 
 } /* namespace maracluster */
+
+namespace std {
+template <> struct hash<maracluster::ScanId> {
+  std::size_t operator()(const maracluster::ScanId& si) const { return maracluster::hash_value(si); }
+};
+} /* namespace std */
 
 #endif /* MARACLUSTER_SCANID_H_ */

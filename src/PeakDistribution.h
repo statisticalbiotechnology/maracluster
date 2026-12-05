@@ -32,7 +32,6 @@
 #include <fstream>
 #include <sstream>
 
-#include <boost/foreach.hpp>
 
 namespace maracluster {
 

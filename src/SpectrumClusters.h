@@ -26,8 +26,6 @@
 #include <cstdio>
 #include <cstring>
 
-#include <boost/foreach.hpp>
-#include <boost/lexical_cast.hpp>
 #include <boost/iostreams/device/mapped_file.hpp>
 
 #include "Globals.h"

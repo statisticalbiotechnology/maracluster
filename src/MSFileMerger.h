@@ -27,8 +27,6 @@
 
 #include "pwiz/data/msdata/MSDataFile.hpp"
 #include "pwiz/data/msdata/MSDataMerger.hpp"
-#include <boost/lexical_cast.hpp>
-#include <boost/foreach.hpp>
 
 #include "Globals.h"
 #include "MSFileHandler.h"

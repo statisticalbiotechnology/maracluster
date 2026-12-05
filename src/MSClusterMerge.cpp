@@ -70,7 +70,7 @@ void MSClusterMerge::unbinMZIntensityPairs(
     std::vector<MZIntensityPair>& spectrum) {
   spectrum.clear();
   
-  BOOST_FOREACH (const MZIntensityPair& mziPair, binnedSpectrum) {
+  for (const MZIntensityPair& mziPair : binnedSpectrum) {
     spectrum.push_back(MZIntensityPair(mziPair.mz, mziPair.intensity));
   }
   
@@ -235,7 +235,7 @@ bool MSClusterMerge::mergeUnitTest() {
   
   unsigned int numFound = 0u;
   bool wrongIntensity = false;
-  BOOST_FOREACH(BinnedMZIntensityPair& p, mergedSpectrum) {
+  for (BinnedMZIntensityPair& p : mergedSpectrum) {
     if (p.binIdx == 10000000) {
       ++numFound;
       if (!isEqual(p.intensity, 6.14125)) {

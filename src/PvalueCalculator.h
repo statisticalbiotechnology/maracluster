@@ -36,9 +36,6 @@ Adapted from https://code.google.com/p/in-silico-mass-fingerprinting/
 #include <cstdlib>
 #include <stdexcept>
 
-#include <boost/assert.hpp>
-#include <boost/foreach.hpp>
-#include <boost/lexical_cast.hpp>
 
 #include <boost/numeric/ublas/matrix.hpp>
 #include <boost/numeric/ublas/lu.hpp>

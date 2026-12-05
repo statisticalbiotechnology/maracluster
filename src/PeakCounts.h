@@ -28,8 +28,6 @@
 #include <cmath>
 #include <cstdint>
 
-#include <boost/lexical_cast.hpp>
-#include <boost/foreach.hpp>
 
 #include <boost/serialization/serialization.hpp>
 #include <boost/archive/binary_oarchive.hpp>
@@ -90,11 +88,11 @@ class PeakCountMatrix {
       getRowIndices(rowIndices);
       numRows = peakCountMap.size();
       ar & numRows;
-      BOOST_FOREACH(unsigned int row, rowIndices) {
+      for (unsigned int row : rowIndices) {
         numCols = peakCountMap.find(row)->second.size();
         ar & row;
         ar & numCols;
-        BOOST_FOREACH(ColumnValuePair colVal, peakCountMap.find(row)->second) {
+        for (ColumnValuePair colVal : peakCountMap.find(row)->second) {
           col = colVal.first;
           value = colVal.second;
           ar & col;
@@ -150,7 +148,7 @@ class SpectrumCountVector {
       getRowIndices(rowIndices);
       numRows = specCountMap.size();
       ar & numRows;
-      BOOST_FOREACH(unsigned int row, rowIndices) {
+      for (unsigned int row : rowIndices) {
         value = specCountMap.find(row)->second;
         ar & row;
         ar & value;

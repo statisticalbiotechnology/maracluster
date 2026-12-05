@@ -24,8 +24,6 @@
 #include <queue>
 #include <string>
 
-#include <boost/lexical_cast.hpp>
-#include <boost/foreach.hpp>
 
 #include "Globals.h"
 #include "MyException.h"
@@ -230,7 +228,7 @@ class PvalueVectors {
   
   inline static std::string getPvalCalcKey(const std::string& uuidString, 
                                            const int charge) {
-    return uuidString + "_" + boost::lexical_cast<std::string>(charge);
+    return uuidString + "_" + std::to_string(charge);
   }
   
   inline static bool isPvecMatch(const PvalueVectorsDbRow & pvecRow, 

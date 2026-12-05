@@ -19,10 +19,13 @@
 
 #include <vector>
 #include <cerrno>
+#include <climits>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 
-#include <boost/foreach.hpp>
 
 #include "MyException.h"
 
@@ -42,7 +45,7 @@ class TsvInterface {
     }
     if (outfile.is_open()) {
       if (vec.size() > 0) {
-        BOOST_FOREACH (const Type& t, vec) {
+        for (const Type& t : vec) {
           outfile << t << '\n';
         }
       }

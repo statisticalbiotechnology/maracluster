@@ -98,7 +98,7 @@ void MSFileHandler::msgfFixMzML(const std::string& spectrumInFN, const int maxSp
     addSpectrumWithMccs(s, mccs, scannr, slNew);
     if ((maxSpectraPerFile > 0 && slNew->size() >= maxSpectraPerFile) || j+1 == sl->size()) {
       size_t idx = 0;
-      BOOST_FOREACH (SpectrumPtr& s2, slNew->spectra) {
+      for (SpectrumPtr& s2 : slNew->spectra) {
         s2->index = idx++;
       }
       
@@ -109,7 +109,7 @@ void MSFileHandler::msgfFixMzML(const std::string& spectrumInFN, const int maxSp
       std::string partSpecOutFN = spectrumOutFN_;
       if (maxSpectraPerFile > 0) {
         partSpecOutFN = getPartFN(
-            spectrumOutFN_, "part" + boost::lexical_cast<std::string>(partIdx));
+            spectrumOutFN_, "part" + std::to_string(partIdx));
       }
       writeMSData(msdNew, partSpecOutFN);
       slNew->spectra.clear();
@@ -131,7 +131,7 @@ void MSFileHandler::addSpectrumWithMccs(SpectrumPtr consensusSpec,
   if (splitMassChargeStates_) {
     consensusSpec->precursors.at(0).selectedIons.clear();
     int i = 0;
-    BOOST_FOREACH (const MassChargeCandidate& mcc, consensusMccs) {
+    for (const MassChargeCandidate& mcc : consensusMccs) {
       SpectrumPtr consensusSpecCopy(new pwiz::msdata::Spectrum(*consensusSpec));
       SpectrumHandler::setScannr(consensusSpecCopy, scannr*100+(++i));
       
@@ -156,10 +156,10 @@ void MSFileHandler::addSpectrumWithMccs(SpectrumPtr consensusSpec,
 
 size_t MSFileHandler::getSpectrumIdxFromScannr(SpectrumListPtr sl, 
                                                unsigned int scannr) {
-  size_t result = sl->find("scan=" + boost::lexical_cast<std::string>(scannr));
+  size_t result = sl->find("scan=" + std::to_string(scannr));
   if (result >= sl->size()) { // rescue attempt for MGF files
     pwiz::msdata::IndexList indexList = sl->findSpotID(
-        "scan=" + boost::lexical_cast<std::string>(scannr));
+        "scan=" + std::to_string(scannr));
     if (indexList.size() > 0) {
       result = indexList[0];
     } else {
@@ -186,7 +186,7 @@ void MSFileHandler::calcPeakCount(SpectrumListPtr specList, PeakCounts& mzMap,
     std::vector<MassChargeCandidate> mccs;
     SpectrumHandler::getMassChargeCandidates(s, mccs);
     
-    BOOST_FOREACH (const MassChargeCandidate mcc, mccs) {
+    for (const MassChargeCandidate mcc : mccs) {
       unsigned int charge = (std::min)(mcc.charge, mzMap.getMaxCharge());
       if (chargeFilter != 0 && charge != chargeFilter) continue;
       if (!chargeSeen[charge]) {
