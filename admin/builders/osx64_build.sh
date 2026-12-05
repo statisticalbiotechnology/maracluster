@@ -29,7 +29,7 @@ package_manager_installed=false
 if [[ -d /opt/local/var/macports ]]; then
     echo "[ Package manager ] : MacPorts"
     package_manager="sudo port"
-    other_packages="gnutar wget coreutils libomp cmake"
+    other_packages="libomp"
     package_manager_installed=true
 else
     brew_paths=(
@@ -42,8 +42,11 @@ else
         if [[ -x "$path" ]]; then
             echo "[ Package manager ] : Homebrew"
             package_manager="$path"
-            other_packages="gnu-tar wget coreutils libomp cmake"
-            "$package_manager" update || true
+            other_packages="libomp"
+            # Homebrew has no bottles for Intel macOS: every formula, and
+            # every outdated one it upgrades, is compiled from source. So no
+            # update, no upgrades, and only what the build needs.
+            export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1
             package_manager_installed=true
             break
         fi
@@ -82,6 +85,7 @@ rm -f $build_dir/{maracluster,maracluster-gui}/mar*.dmg
 
 echo "The Builder $0 is building the MaRaCluster packages with src=${src_dir} an\
 d build=${build_dir} for user" `whoami`
+command -v cmake > /dev/null || other_packages="$other_packages cmake"
 $package_manager install $other_packages
 CMAKE_BINARY=cmake # this can be overridden if a newer version of cmake is needed
 
