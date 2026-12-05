@@ -7,9 +7,8 @@ name: Wheels
 #
 #   Linux:   the centos rpm (glibc 2.27), repaired by auditwheel in the
 #            manylinux_2_28 image, which bundles libgomp
-#   macOS:   osx.zip (arm64) and osx-intel.zip (x86_64), unpacked by
-#            pkgutil; releases up to rel-1-05 have only osx.zip, whose pkg is
-#            named osx-x86_64 but holds an arm64 binary
+#   macOS:   osx.zip (arm64; up to rel-1-05 its pkg is named osx-x86_64),
+#            unpacked by pkgutil
 #   Windows: the NSIS installer, installed silently
 #
 # The macOS and Windows jobs have not run yet; their wheels were built and
@@ -71,34 +70,19 @@ jobs:
         path: wheelhouse/*.whl
 
   macos:
-    name: macos-${{ matrix.asset }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - asset: osx
-            os: macos-15
-          - asset: osx-intel
-            os: macos-15-intel
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15
     steps:
     - uses: actions/checkout@v6
     - uses: actions/setup-python@v5
       with:
         python-version: "3.12"
     - name: unpack
-      id: unpack
       run: |
-        if ! curl -fsSL --retry 3 -O "$RELEASE_URL/${{ matrix.asset }}.zip"; then
-          echo "::warning::$TAG has no ${{ matrix.asset }}.zip, no wheel for it"
-          echo "skip=true" >> "$GITHUB_OUTPUT"
-          exit 0
-        fi
-        unzip -q ${{ matrix.asset }}.zip
+        curl -fsSL --retry 3 -O "$RELEASE_URL/osx.zip"
+        unzip -q osx.zip
         pkgutil --expand-full *.pkg unpacked
         find unpacked -type f -name maracluster
     - name: make_wheel
-      if: steps.unpack.outputs.skip != 'true'
       run: |
         bin=$(find unpacked -type f -name maracluster | head -n 1)
         libs=$(otool -L "$bin")
@@ -120,16 +104,14 @@ jobs:
         minor=${minos#*.}; minor=${minor%%.*}
         python admin/wheels/make_wheel.py --binary "$bin" --release "$TAG" --platform "macosx_${major}_${minor}_${arch}" --out wheelhouse
     - name: check
-      if: steps.unpack.outputs.skip != 'true'
       run: |
         python admin/wheels/check_wheel.py --wheel wheelhouse/*.whl
         python -m venv venv
         venv/bin/pip install wheelhouse/*.whl
         PATH=$PWD/venv/bin:$PATH venv/bin/python admin/wheels/check_wheel.py --installed
     - uses: actions/upload-artifact@v4
-      if: steps.unpack.outputs.skip != 'true'
       with:
-        name: wheel-macos-${{ matrix.asset }}
+        name: wheel-macos
         path: wheelhouse/*.whl
 
   windows:

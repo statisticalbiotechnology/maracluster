@@ -43,9 +43,6 @@ jobs:
           - name: osx
             os: macos-latest
             builder: osx64_build.sh
-          - name: osx-intel
-            os: macos-15-intel
-            builder: osx64_build.sh
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
     env:

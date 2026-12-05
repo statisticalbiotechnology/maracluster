@@ -43,9 +43,9 @@ else
             echo "[ Package manager ] : Homebrew"
             package_manager="$path"
             other_packages="libomp"
-            # Homebrew has no bottles for Intel macOS: every formula, and
-            # every outdated one it upgrades, is compiled from source. So no
-            # update, no upgrades, and only what the build needs.
+            # only what the build needs, and no update or upgrades: every
+            # formula without a bottle for this machine (all of them on
+            # Intel macOS) is compiled from source
             export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1
             package_manager_installed=true
             break
