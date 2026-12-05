@@ -20,12 +20,12 @@ on:
       tag:
         description: Release tag to repackage, e.g. rel-1-05
         required: true
-  # from the release job of build_and_release.yml, after the upload
-  workflow_call:
-    inputs:
-      tag:
-        type: string
-        required: true
+  # after build_and_release.yml finishes on a release tag (head_branch is the
+  # tag); not workflow_call: PyPI rejects attestations from a called workflow
+  workflow_run:
+    workflows: [Build and release]
+    types: [completed]
+    branches: ['rel-*']
   pull_request:
     paths:
       - python/**
@@ -33,17 +33,17 @@ on:
       - .github/workflows/wheels.yml
 
 concurrency:
-  # not github.workflow: called from build_and_release.yml, that is the
-  # caller's name, and the shared group would cancel the release as a deadlock
   group: wheels-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  TAG: ${{ inputs.tag || 'rel-1-05' }}
-  RELEASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag || 'rel-1-05' }}
+  TAG: ${{ inputs.tag || github.event.workflow_run.head_branch || 'rel-1-05' }}
+  RELEASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag || github.event.workflow_run.head_branch || 'rel-1-05' }}
 
 jobs:
   linux:
+    # a failed or cancelled release may lack binaries
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
@@ -72,6 +72,8 @@ jobs:
         path: wheelhouse/*.whl
 
   macos:
+    # a failed or cancelled release may lack binaries
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: macos-15
     steps:
     - uses: actions/checkout@v6
@@ -117,6 +119,8 @@ jobs:
         path: wheelhouse/*.whl
 
   windows:
+    # a failed or cancelled release may lack binaries
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: windows-2022
     defaults:
       run:
@@ -151,10 +155,8 @@ jobs:
         path: wheelhouse/*.whl
 
   publish:
-    # PyPI Trusted Publishing, no token: PyPI trusts the workflow file that
-    # started the run, so the project lists two publishers, both with the
-    # environment pypi: build_and_release.yml (a release calls this file)
-    # and wheels.yml (a manual run)
+    # PyPI Trusted Publishing, no token: the project's publisher is
+    # wheels.yml with the environment pypi
     needs: [linux, macos, windows]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
