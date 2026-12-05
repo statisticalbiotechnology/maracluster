@@ -105,12 +105,8 @@ if ls ../lib/libzstd-*.a > /dev/null 2>&1; then
   ln -s -f $(ls ../lib/libzstd-*.a | head -n1) ../lib/libzstd.a
 fi
 
-# copy the boost::asio and boost::unordered library, which are not included by the ProteoWizard boost tar but are needed for maracluster
+# copy the boost::unordered library, which is not included by the ProteoWizard boost tar but is needed for maracluster
 cd ${tools_dir}
-wget --no-verbose --no-check-certificate https://sourceforge.net/projects/asio/files/asio/1.18.2%20%28Stable%29/boost_asio_1_18_2.tar.gz/download -O boost_asio.tar.gz
-tar -xzf boost_asio.tar.gz
-rsync -ap --include "*/" --include "*.hpp" --include '*.ipp' --exclude '*' boost_asio_1_18_2/boost/ include/boost
-
 wget --no-verbose --no-check-certificate https://github.com/boostorg/unordered/archive/refs/tags/boost-1.86.0.tar.gz -O boost_unordered.tar.gz
 tar -xzf boost_unordered.tar.gz
 rsync -ap --include "*/" --include "*.hpp" --include '*.ipp' --exclude '*' unordered-boost-1.86.0/include/boost/ include/boost
