@@ -469,7 +469,7 @@ int MaRaCluster::processOverlapBatches(
     int error = processOverlapBatch(overlapBatches[overlapIdx], overlapIdx, mergeOffset);
     if (error != EXIT_SUCCESS) return error;
     
-    std::string resultTreeFN = outputFolder_ + "/overlap." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalue_tree.tsv";
+    std::string resultTreeFN = outputFolder_ + "/overlap." + std::to_string(overlapIdx) + ".pvalue_tree.tsv";
     pvalTreeFNs.push_back(resultTreeFN);
   }
   
@@ -478,9 +478,9 @@ int MaRaCluster::processOverlapBatches(
 
 int MaRaCluster::processOverlapBatch(OverlapBatch& overlapBatch, 
     const unsigned int overlapIdx, const unsigned int mergeOffset) {
-  std::string pvaluesFN = outputFolder_ + "/overlap." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalues.dat";
-  std::string resultTreeFN = outputFolder_ + "/overlap." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalue_tree.tsv";
-  std::string matrixFN = outputFolder_ + "/poisoned." + boost::lexical_cast<std::string>(overlapIdx) + ".pvalues.dat";
+  std::string pvaluesFN = outputFolder_ + "/overlap." + std::to_string(overlapIdx) + ".pvalues.dat";
+  std::string resultTreeFN = outputFolder_ + "/overlap." + std::to_string(overlapIdx) + ".pvalue_tree.tsv";
+  std::string matrixFN = outputFolder_ + "/poisoned." + std::to_string(overlapIdx) + ".pvalues.dat";
   if (!overlapBatch.tailPvecFile.empty() && !overlapBatch.headPvecFile.empty()) {
     if (!Globals::fileExists(pvaluesFN)) {
       PvalueVectors pvecs(pvaluesFN, precursorTolerance_, precursorToleranceDa_, dbPvalThreshold_);
@@ -501,7 +501,7 @@ int MaRaCluster::processOverlapBatch(OverlapBatch& overlapBatch,
   
   if (Globals::VERB > 2) {
     std::cerr << "Clustering overlap batch " << overlapIdx << ":" << std::endl;
-    BOOST_FOREACH (const std::string& s, overlapBatch.pvalFNs) {
+    for (const std::string& s : overlapBatch.pvalFNs) {
       std::cerr << "  " << s << std::endl;
     }
   }
@@ -580,113 +580,6 @@ int MaRaCluster::mergeSpectra() {
   return EXIT_SUCCESS;
 }
 
-// adapted from https://github.com/crux-toolkit/crux-toolkit/blob/master/src/util/crux-utils.cpp
-bool MaRaCluster::parseUrl(std::string url, std::string* host, std::string* path) {
-  if (!host || !path) {
-    return false;
-  }
-  // find protocol
-  size_t protocolSuffix = url.find("://");
-  if (protocolSuffix != std::string::npos) {
-    url = url.substr(protocolSuffix + 3);
-  }
-  size_t pathBegin = url.find('/');
-  if (pathBegin == std::string::npos) {
-    *host = url;
-    *path = "/";
-  } else {
-    *host = url.substr(0, pathBegin);
-    *path = url.substr(pathBegin);
-  }
-  if (host->empty()) {
-    *host = *path = "";
-    return false;
-  }
-  return true;
-}
-
-void MaRaCluster::httpRequest(const std::string& url, const std::string& data) {
-  // Parse URL into host and path components
-  std::string host, path;
-  if (!parseUrl(url, &host, &path)) {
-    if (Globals::VERB > 2) {
-      std::cerr << "Warning: Failed parsing URL " << url << std::endl;
-    }
-    return;
-  }
-
-  using namespace boost::asio;
-
-  // Establish TCP connection to host on port 80
-  io_service service;
-  ip::tcp::resolver resolver(service);
-  ip::tcp::resolver::iterator endpoint = resolver.resolve(ip::tcp::resolver::query(host, "80"));
-  ip::tcp::socket sock(service);
-  connect(sock, endpoint);
-  
-  std::size_t seed = 0;
-  boost::hash_combine(seed, ip::host_name());
-  boost::hash_combine(seed, sock.local_endpoint().address().to_string());
-  std::stringstream stream;
-  stream << std::hex << seed;
-  
-  std::string placeholder = "CID_PLACEHOLDER";
-  std::string cid = stream.str();
-  
-  std::string newData(data);
-  
-  if (Globals::VERB > 3) {
-    std::cerr << "Analytics data string: " << newData << std::endl;
-  }
-  
-  newData.replace(newData.find(placeholder), placeholder.length(), cid);
-  
-  // Determine method (GET if no data; otherwise POST)
-  std::string method = newData.empty() ? "GET" : "POST";
-  std::ostringstream lengthString;
-  lengthString << newData.length();
-  
-  std::string contentLengthHeader = newData.empty()
-    ? ""
-    : "Content-Length: " + lengthString.str() + "\r\n";
-  // Send the HTTP request
-  std::string request =
-    method + " " + path + " HTTP/1.1\r\n"
-    "Host: " + host + "\r\n" +
-    contentLengthHeader +
-    "Connection: close\r\n"
-    "\r\n" + newData;
-  sock.send(buffer(request));
-}
-
-void MaRaCluster::postToAnalytics(const std::string& appName) {
-  // Post data to Google Analytics
-  // For more information, see: https://developers.google.com/analytics/devguides/collection/protocol/v1/devguide
-  try {
-    std::stringstream paramBuilder;
-    paramBuilder << "v=1"                // Protocol verison
-                 << "&tid=UA-165948942-3" // Tracking ID
-                 << "&cid=CID_PLACEHOLDER" // Unique device ID
-                 << "&t=event"           // Hit type
-                 << "&ec=maracluster"     // Event category
-                 << "&ea=" << appName    // Event action
-                 << "&el="               // Event label
-#ifdef _MSC_VER
-                      "win"
-#elif __APPLE__
-                      "mac"
-#else
-                      "linux"
-#endif
-                   << '-' << VERSION;
-    httpRequest(
-      "http://www.google-analytics.com/collect",
-      paramBuilder.str());
-  } catch (...) {
-  }
-}
-
-
 int MaRaCluster::run() {
   time_t startTime;
   clock_t startClock;
@@ -696,9 +589,6 @@ int MaRaCluster::run() {
   if (Globals::VERB > 0) {
     std::cerr << extendedGreeter(startTime);
   }
-  
-  std::string appName = "maracluster";
-  postToAnalytics(appName);
   
   if (!spectrumOutFN_.empty()) {
     boost::filesystem::path spectrumOutPath (spectrumOutFN_);

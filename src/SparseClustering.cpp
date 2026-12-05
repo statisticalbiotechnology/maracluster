@@ -32,7 +32,7 @@ void SparseClustering::clusterInit(const ScanId& row) {
 }
 
 void SparseClustering::loadNextEdges() {
-  boost::unordered_map<ScanId, ScanId> clusterMemberships;
+  std::unordered_map<ScanId, ScanId> clusterMemberships;
   getClusterMemberships(clusterMemberships);
 #ifndef SINGLE_LINKAGE
   updateMissingEdges(clusterMemberships);
@@ -53,7 +53,7 @@ void SparseClustering::loadNextEdges() {
 }
 
 void SparseClustering::getClusterMemberships(
-    boost::unordered_map<ScanId, ScanId>& clusterMemberships) {
+    std::unordered_map<ScanId, ScanId>& clusterMemberships) {
   std::cerr << "  Creating cluster membership map." << std::endl;
   std::map<ScanId, std::vector<ScanId> >::const_iterator it;
   for (it = clusters_.begin(); it != clusters_.end(); ++it) {
@@ -67,7 +67,7 @@ void SparseClustering::getClusterMemberships(
 }
 
 void SparseClustering::updateMissingEdges(
-    boost::unordered_map<ScanId, ScanId>& clusterMemberships) {
+    std::unordered_map<ScanId, ScanId>& clusterMemberships) {
   std::cerr << "  Updating incomplete edges (" << missingEdges_.size() << ")." << std::endl;
 #pragma omp parallel for schedule(dynamic, 10000) 
   for (int i = 0; i < missingEdges_.size(); ++i) {
@@ -75,7 +75,7 @@ void SparseClustering::updateMissingEdges(
     ScanId col = missingEdges_[i].col;
     ScanId r = getRoot(row);
     ScanId c = getRoot(col);
-    boost::unordered_map<ScanId, ScanId>::iterator it;
+    std::unordered_map<ScanId, ScanId>::iterator it;
     if ((it = clusterMemberships.find(r)) != clusterMemberships.end()) {
       r = it->second;
     }
@@ -98,7 +98,7 @@ void SparseClustering::loadEdges(std::vector<PvalueTriplet>& pvec) {
 }
 
 void SparseClustering::addNewEdges(
-    boost::unordered_map<ScanId, ScanId>& clusterMemberships) {
+    std::unordered_map<ScanId, ScanId>& clusterMemberships) {
   std::cerr << "  Loading new edges." << std::endl;
   
   std::vector<PvalueTriplet> pvec;
@@ -115,7 +115,7 @@ void SparseClustering::addNewEdges(
     ScanId row = pvec[i].scannr1;
     ScanId col = pvec[i].scannr2;
     
-    boost::unordered_map<ScanId, ScanId>::iterator it;
+    std::unordered_map<ScanId, ScanId>::iterator it;
     if ((it = clusterMemberships.find(row)) != clusterMemberships.end()) {
       row = it->second;
     } else {
@@ -302,7 +302,7 @@ void SparseClustering::writeMissingEdges(double cutoff) {
   std::string clusterPairMissingFN = clusterPairFN_ + ".missing_edges.tsv";
   std::ofstream resultMissingFNStream(clusterPairMissingFN.c_str());
   if (resultMissingFNStream.is_open()) {
-    BOOST_FOREACH (SparseMissingEdge& sme, missingEdges_) {
+    for (SparseMissingEdge& sme : missingEdges_) {
       if (sme.value < cutoff - 5.0) {
         sme.row = getRoot(sme.row);
         sme.col = getRoot(sme.col);
@@ -357,9 +357,9 @@ bool SparseClustering::clusteringUnitTest() {
   
   /*
   typedef std::pair<ScanId, std::vector<ScanId> > ClusterRow;
-  BOOST_FOREACH(ClusterRow row, clusters_) {
+  for (ClusterRow row : clusters_) {
     std::cerr << row.first;
-    BOOST_FOREACH(ScanId col, row.second) {
+    for (ScanId col : row.second) {
       std::cerr << " " << col;
     }
     std::cerr << std::endl;
@@ -379,7 +379,7 @@ bool SparseClustering::clusteringUnitTest() {
     return true;
   } else {
     std::cerr << "Nr elements = " << clusterRow.size() << ": ";
-    BOOST_FOREACH (ScanId scannr, clusterRow) {
+    for (ScanId scannr : clusterRow) {
       std::cerr << " " << scannr;
     }
     std::cerr << std::endl;

@@ -29,8 +29,6 @@
 #include <sstream>
 
 #include <boost/filesystem.hpp>
-#include <boost/asio.hpp>
-#include <boost/functional/hash_fwd.hpp>
 
 #include "Option.h"
 #include "PvalueCalculator.h"
@@ -91,11 +89,6 @@ class MaRaCluster {
     std::vector<std::string>& pvalTreeFNs, const unsigned int mergeOffset);
   int processOverlapBatch(OverlapBatch& overlapBatch, 
     const unsigned int overlapIdx, const unsigned int mergeOffset);
-  
-  // google analytics
-  static bool parseUrl(std::string url, std::string* host, std::string* path);
-  static void httpRequest(const std::string& url, const std::string& data);
-  static void postToAnalytics(const std::string& appName);
   
   Mode mode_;
   std::string call_;

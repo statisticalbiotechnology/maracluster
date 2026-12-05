@@ -115,10 +115,6 @@ download() {  # url, file
   fi
 }
 cd ${tools_dir}
-download https://sourceforge.net/projects/asio/files/asio/1.18.2%20%28Stable%29/boost_asio_1_18_2.tar.gz/download boost_asio.tar.gz
-tar -xzf boost_asio.tar.gz
-rsync -ap --include "*/" --include "*.hpp" --include '*.ipp' --exclude '*' boost_asio_1_18_2/boost/ include/boost
-
 download https://github.com/boostorg/unordered/archive/refs/tags/boost-1.86.0.tar.gz boost_unordered.tar.gz
 tar -xzf boost_unordered.tar.gz
 rsync -ap --include "*/" --include "*.hpp" --include '*.ipp' --exclude '*' unordered-boost-1.86.0/include/boost/ include/boost

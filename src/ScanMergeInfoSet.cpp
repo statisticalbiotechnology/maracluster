@@ -20,7 +20,7 @@ namespace maracluster {
 
 std::ostream& operator<<(std::ostream& os, const ScanMergeInfoSet& sms) {
   os << sms.mergedScanId;
-  BOOST_FOREACH(const ScanId scannr, sms.scans) {
+  for (const ScanId scannr : sms.scans) {
     os << '\t' << scannr.fileIdx << '\t' << scannr.scannr;
   }
   os << std::endl;

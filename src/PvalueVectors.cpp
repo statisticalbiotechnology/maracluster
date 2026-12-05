@@ -253,7 +253,7 @@ void PvalueVectors::insert(PvalueVectorsDbRow& pvecRow, std::vector<PvalueVector
 
 void PvalueVectors::reloadPvalueVectors() {
   std::vector<PvalueVectorsDbRow> pvalVecCollection;
-  BOOST_FOREACH (PvalueVectorsDbRow& tmp, pvalVecCollection_) {
+  for (PvalueVectorsDbRow& tmp : pvalVecCollection_) {
     pvalVecCollection.push_back(tmp);
   }
   pvalVecCollection_.swap(pvalVecCollection);
@@ -265,7 +265,7 @@ void PvalueVectors::reloadPvalueVectors() {
 
 /*
 void PvalueVectors::transferPvalueVectors(PvalueVectors& pvecs) {
-  BOOST_FOREACH (PvalueVectorsDbRow& tmp, pvecs.getPvalueVectors()) {
+  for (PvalueVectorsDbRow& tmp : pvecs.getPvalueVectors()) {
     pvalVecCollection_.push_back(tmp);
   }
 }
@@ -347,7 +347,7 @@ void PvalueVectors::parseBatchOverlapFile(
 void PvalueVectors::processOverlapFiles(
     std::vector< std::pair<std::string, std::string> >& overlapFNs) {
   typedef std::pair<std::string, std::string> OverlapPair;
-  BOOST_FOREACH(OverlapPair& p, overlapFNs) {    
+  for (OverlapPair& p : overlapFNs) {    
     batchCalculatePvaluesOverlap(p.first, p.second);
     
     remove(p.first.c_str());
@@ -653,7 +653,7 @@ void PvalueVectors::runPoisonedClusterJob(ClusterJob& poisonedClusterJob,
   // this is technically not necessary, but reduces the number of p-values that need to be kept in memory
   if (poisonedClusterJob.startBatch == 0) {
     std::vector<PvalueTriplet> pvalBufferHead, pvalBufferKeep;
-    BOOST_FOREACH (const PvalueTriplet& pt, clusterJobs[poisonedClusterJob.endBatch].poisonedPvals) {
+    for (const PvalueTriplet& pt : clusterJobs[poisonedClusterJob.endBatch].poisonedPvals) {
       if (isSafeToWrite(precMzLimits[pt.scannr1], poisonedClusterJob.upperPrecMz)
            && isSafeToWrite(precMzLimits[pt.scannr2], poisonedClusterJob.upperPrecMz)
            && isInHead(precMzLimits[pt.scannr1])) {
@@ -668,7 +668,7 @@ void PvalueVectors::runPoisonedClusterJob(ClusterJob& poisonedClusterJob,
   
   if (poisonedClusterJob.endBatch + 1 == clusterJobs.size()) {
     std::vector<PvalueTriplet> pvalBufferHead, pvalBufferTail;
-    BOOST_FOREACH (const PvalueTriplet& pt, clusterJobs[poisonedClusterJob.endBatch].poisonedPvals) {
+    for (const PvalueTriplet& pt : clusterJobs[poisonedClusterJob.endBatch].poisonedPvals) {
       if (isInHead(precMzLimits[pt.scannr1])) {
         pvalBufferHead.push_back(pt);
       } else {
@@ -711,12 +711,12 @@ void PvalueVectors::markPoisoned(SparsePoisonedClustering& matrix,
     std::map<ScanId, std::pair<float, float> >& precMzLimits, 
     float lowerPrecMz, float upperPrecMz) {
   std::set<ScanId> scanIds;
-  BOOST_FOREACH (const PvalueTriplet& pt, pvalBuffer) {
+  for (const PvalueTriplet& pt : pvalBuffer) {
     scanIds.insert(pt.scannr1);
     scanIds.insert(pt.scannr2);
   }
   
-  BOOST_FOREACH (const ScanId& si, scanIds) {
+  for (const ScanId& si : scanIds) {
     if (isPoisoned(precMzLimits[si], lowerPrecMz, upperPrecMz)) {
       matrix.markPoisoned(si);
     }
@@ -880,7 +880,7 @@ void PvalueVectors::batchCalculatePvaluesJaccardFilter() {
       //std::cerr << i << " cand " << tmpPvalBuffer.size() << std::endl;
       
       double lowerBound = getLowerBound(pvalVecCollection_[t.scannr2.scannr].precMz);
-      BOOST_FOREACH(const PvalueTriplet& t, tmpPvalBuffer) {
+      for (const PvalueTriplet& t : tmpPvalBuffer) {
         if (pvalVecCollection_[t.scannr1.scannr].precMz > lowerBound) {
           calculatePvalues(pvalVecCollection_[t.scannr1.scannr], 
                            pvalVecCollection_[t.scannr2.scannr], pvalBuffer);

@@ -22,7 +22,6 @@
 #include <vector>
 #include <string>
 
-#include <boost/foreach.hpp>
 #include <boost/filesystem.hpp>
 
 #include "Globals.h"

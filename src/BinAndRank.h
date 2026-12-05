@@ -23,7 +23,6 @@
 #include <cmath>
 #include <ostream>
 
-#include <boost/foreach.hpp>
 
 #include "SpectrumHandler.h"
 #include "BinSpectra.h"

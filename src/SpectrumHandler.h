@@ -21,7 +21,6 @@
 #include <vector>
 #include <algorithm>
 #include <numeric>
-#include <boost/foreach.hpp>
 #include <cstdint>
 
 #include "pwiz/data/msdata/MSData.hpp"

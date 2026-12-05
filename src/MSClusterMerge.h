@@ -20,7 +20,6 @@
 #include <vector>
 #include <cmath>
 
-#include <boost/foreach.hpp>
 
 #include "SpectrumHandler.h"
 #include "BinSpectra.h"

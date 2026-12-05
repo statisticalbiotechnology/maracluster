@@ -21,14 +21,14 @@
 #include <vector>
 #include <utility>
 
-#include <boost/unordered/unordered_map.hpp>
+#include <unordered_map>
 
 #include "ScanId.h"
 #include "SparseEdge.h"
 
 namespace maracluster {
 
-//typedef boost::unordered_map<ScanId, std::map<ScanId, double> > SparseMatrix
+//typedef std::unordered_map<ScanId, std::map<ScanId, double> > SparseMatrix
 class SparseMatrix {
  public:
   SparseMatrix() {
@@ -96,7 +96,7 @@ class SparseMatrix {
   typedef std::pair<size_t, double> SparseEntry;
   typedef std::vector<SparseEntry> SparseRow;
   std::vector<SparseRow> sparseMatrix_;
-  boost::unordered_map<ScanId, size_t> scanIdToIdx_;
+  std::unordered_map<ScanId, size_t> scanIdToIdx_;
   std::vector<ScanId> idxToScanId_;
   
   void insert(size_t i1, size_t i2, const double value) {

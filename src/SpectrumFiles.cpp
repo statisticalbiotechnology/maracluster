@@ -105,7 +105,7 @@ void SpectrumFiles::getPeakCountsAndPrecursorMzs(
     
     unsigned int lastCharge = 0;
     ScanId lastScannr;
-    BOOST_FOREACH (Spectrum& spectrum, localSpectra) {
+    for (Spectrum& spectrum : localSpectra) {
       precMzs.push_back(spectrum.precMz);
       unsigned int charge = (std::min)(spectrum.charge, peakCounts.getMaxCharge());
       double mass = SpectrumHandler::calcMass(spectrum.precMz, spectrum.charge);
@@ -159,7 +159,7 @@ void SpectrumFiles::writeSplittedPrecursorMzFiles(
     loadDatFiles(fileList, spectrumFN, localSpectra, scanInfos, scanTitles);
     
     std::vector< std::vector<Spectrum> > batchSpectra(limits.size());
-    BOOST_FOREACH (Spectrum& bs, localSpectra) {
+    for (Spectrum& bs : localSpectra) {
       int precBin = getPrecMzBin(bs.precMz, limits);
       batchSpectra[precBin].push_back(bs);
     }
@@ -218,7 +218,7 @@ void SpectrumFiles::getBatchSpectra(
     std::vector<MassChargeCandidate> mccs;
     getMassChargeCandidates(s, mccs, scanInfo.scanId);
     
-    BOOST_FOREACH (MassChargeCandidate& mcc, mccs) {
+    for (MassChargeCandidate& mcc : mccs) {
       for (int isotopeTolerance = 0; isotopeTolerance <= 0; ++isotopeTolerance) {
         double mass = mcc.mass + isotopeTolerance;
         std::vector<unsigned int> peakBins;
@@ -261,12 +261,12 @@ void SpectrumFiles::getDatFNs(std::vector<double>& limits,
     std::vector<std::string>& datFNs) {
   int lastLimit = -1;
   int counter = 0;
-  BOOST_FOREACH (double limit, limits) {
+  for (double limit : limits) {
     int intLimit = static_cast<int>(limit);
     std::string filepath = outputFolder_ + "/" + 
-        boost::lexical_cast<std::string>(intLimit);
+        std::to_string(intLimit);
     if (intLimit == lastLimit) {
-      filepath += "_" + boost::lexical_cast<std::string>(++counter);
+      filepath += "_" + std::to_string(++counter);
     } else {
       lastLimit = intLimit;
       counter = 0;
@@ -301,14 +301,14 @@ void SpectrumFiles::loadDatFiles(
   // we need to update the file index, because we cannot guarantee that the 
   // input files are in the same order or if new files were added in between!
   unsigned int fileIdx = fileList.getFileIdx(spectrumFN);
-  BOOST_FOREACH (ScanInfo& si, scanInfos) {
+  for (ScanInfo& si : scanInfos) {
     si.scanId.fileIdx = fileIdx;
   }
-  BOOST_FOREACH (Spectrum& s, localSpectra) {
+  for (Spectrum& s : localSpectra) {
     s.scannr.fileIdx = fileIdx;
   }
   if (addSpecIds_) {
-    BOOST_FOREACH (ScanIdExtended& s, scanTitles) {
+    for (ScanIdExtended& s : scanTitles) {
       s.scanId.fileIdx = fileIdx;
     }
   }
@@ -345,7 +345,7 @@ void SpectrumFiles::readPrecMzLimits(const std::string& scanInfoFN,
   std::vector<ScanInfo> scanInfos;
   BinaryInterface::read<ScanInfo>(scanInfoFN, scanInfos);
   
-  BOOST_FOREACH (const ScanInfo& si, scanInfos) {
+  for (const ScanInfo& si : scanInfos) {
     precMzLimits[si.scanId] = std::make_pair(si.minPrecMz, si.maxPrecMz);
   }
 }
@@ -429,7 +429,7 @@ bool SpectrumFiles::limitsUnitTest() {
   TsvInterface::read<double>(precMzFN, precMzsAccumulated);
   spectrumFiles.getPrecMzLimits(precMzsAccumulated, limits, 20.0, false);
   /*
-  BOOST_FOREACH (double l, limits) {
+  for (double l : limits) {
     std::cerr << l << std::endl;
   }
   */

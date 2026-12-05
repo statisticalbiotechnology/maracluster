@@ -119,7 +119,7 @@ void MSFileMerger::mergeSpectraSetMSCluster(
   std::vector<MassChargeCandidate> allMccs;
   bool first = true;
   SpectrumPtr consensusSpec;
-  BOOST_FOREACH(SpectrumPtr s, spectra) {
+  for (SpectrumPtr s : spectra) {
     if (first) {
       consensusSpec = SpectrumPtr(new pwiz::msdata::Spectrum(*s));
       first = false;
@@ -197,9 +197,9 @@ void MSFileMerger::mergeSpectraSmall() {
 
   std::sort(combineSets_.begin(), combineSets_.end(), ScanMergeInfoSet::lowerScannr);
 
-  BOOST_FOREACH (ScanMergeInfoSet& mergeSet, combineSets_) {
+  for (ScanMergeInfoSet& mergeSet : combineSets_) {
     std::vector<SpectrumPtr> spectra;
-    BOOST_FOREACH (ScanId scanId, mergeSet.scans) {
+    for (ScanId scanId : mergeSet.scans) {
       std::string filepath = fileList_.getFilePath(scanId);
       unsigned int scannr = fileList_.getScannr(scanId);
 
@@ -230,13 +230,13 @@ void MSFileMerger::mergeSpectraSmall() {
       ++partIdx;
 
       typedef std::pair<const std::string, MSDataPtr> FnMsDatPtrPair;
-      BOOST_FOREACH (FnMsDatPtrPair& fnMsDatPtrPair, msDataPtrs) {
+      for (FnMsDatPtrPair& fnMsDatPtrPair : msDataPtrs) {
         msdMerged.fileDescription.sourceFilePtrs.push_back(
             fnMsDatPtrPair.second->fileDescription.sourceFilePtrs.front());
       }
 
       std::string partSpecOutFN = getPartFN(
-          spectrumOutFN_, "part" + boost::lexical_cast<std::string>(partIdx));
+          spectrumOutFN_, "part" + std::to_string(partIdx));
       writeMSData(msdMerged, partSpecOutFN);
 
       mergedSpectra = SpectrumListSimplePtr(new SpectrumListSimple);
@@ -272,8 +272,8 @@ void MSFileMerger::mergeSpectraScalable() {
 
 void MSFileMerger::createScannrToMergedScannrMap(
     std::map<ScanId, ScanId>& scannrToMergedScannr) {
-  BOOST_FOREACH (ScanMergeInfoSet& mergeSet, combineSets_) {
-    BOOST_FOREACH (ScanId scannr, mergeSet.scans) {
+  for (ScanMergeInfoSet& mergeSet : combineSets_) {
+    for (ScanId scannr : mergeSet.scans) {
       scannrToMergedScannr[scannr] = mergeSet.mergedScanId;
     }
   }
@@ -397,7 +397,7 @@ void MSFileMerger::mergeSplitSpecFiles() {
       std::sort(mergedSpectra->spectra.begin(), mergedSpectra->spectra.end(), SpectrumHandler::lessScannr);
       
       size_t idx = 0;
-      BOOST_FOREACH (SpectrumPtr& s, mergedSpectra->spectra) {
+      for (SpectrumPtr& s : mergedSpectra->spectra) {
         s->index = idx;
         writeSpectra->spectra.push_back(s);
         if (++idx >= maxConsensusSpectraPerFile_) break;
@@ -406,7 +406,7 @@ void MSFileMerger::mergeSplitSpecFiles() {
       msdMerged.run.spectrumListPtr = writeSpectra;
 
       std::string partSpecOutFN = getPartFN(spectrumOutFN_, "part" +
-          boost::lexical_cast<std::string>(++partIdx));
+          std::to_string(++partIdx));
       writeMSData(msdMerged, partSpecOutFN);
 
       mergedSpectra->spectra.erase(mergedSpectra->spectra.begin(), mergedSpectra->spectra.begin() + idx);
@@ -420,8 +420,8 @@ void MSFileMerger::mergeSpectraBin(size_t clusterBin, std::vector<MSDataPtr>& ms
   {
     for (unsigned int i = 0; i < numBatches_; ++i) {
       std::string partSpecOutFN = getPartFN(spectrumOutFN_, "part" +
-            boost::lexical_cast<std::string>(clusterBin) + "_" +
-            boost::lexical_cast<std::string>(i) + "_tmpfile");
+            std::to_string(clusterBin) + "_" +
+            std::to_string(i) + "_tmpfile");
       MSDataPtr msd(new MSDataFile(partSpecOutFN));
       msdVector.push_back(msd);
     }
@@ -432,7 +432,7 @@ void MSFileMerger::mergeSpectraBin(size_t clusterBin, std::vector<MSDataPtr>& ms
     for (unsigned int i = 0; i < combineSets_.size(); ++i) {
       if (getClusterBin(combineSets_[i].mergedScanId) == clusterBin) {
         unsigned int posInCluster = 0;
-        BOOST_FOREACH (ScanId scannr, combineSets_[i].scans) {
+        for (ScanId scannr : combineSets_[i].scans) {
           unsigned int fileIdx = fileList_.getFileIdx(scannr);
           //std::cerr << scannr << " " << i << " " << fileIdx << std::endl;
           SpectrumListPtr sl = msdVector[fileIdx / numMSFilePtrsPerBatch_]->run.spectrumListPtr;
@@ -455,7 +455,7 @@ void MSFileMerger::mergeSpectraBin(size_t clusterBin, std::vector<MSDataPtr>& ms
       std::cerr << "  Batch " << j+1 << "/" << numBatches_ << std::endl;
       SpectrumListPtr sl = msdVector[j]->run.spectrumListPtr;
       std::sort(scanIndices[j].begin(), scanIndices[j].end(), lessIndex);
-      BOOST_FOREACH (MergeScanIndex msi, scanIndices[j]) {
+      for (MergeScanIndex msi : scanIndices[j]) {
         SpectrumPtr s = sl->spectrum(msi.spectrumIndex, true);
         spectra[msi.mergeIdx].first[msi.posInCluster] = s;
       }
@@ -471,8 +471,8 @@ void MSFileMerger::mergeSpectraBin(size_t clusterBin, std::vector<MSDataPtr>& ms
 
   for (unsigned int i = 0; i < numBatches_; ++i) {
     std::string partSpecOutFN = getPartFN(spectrumOutFN_, "part" +
-          boost::lexical_cast<std::string>(clusterBin) + "_" +
-          boost::lexical_cast<std::string>(i) + "_tmpfile");
+          std::to_string(clusterBin) + "_" +
+          std::to_string(i) + "_tmpfile");
     if (remove(partSpecOutFN.c_str()) != 0) {
       std::cerr << "Warning: Can't remove " << partSpecOutFN << ": "
                 << strerror(errno) << std::endl;
@@ -489,7 +489,7 @@ void MSFileMerger::writeClusterBins(unsigned int batchIdx,
     }
     
     size_t idx = 0;
-    BOOST_FOREACH (SpectrumPtr& s, spectrumLists[i]->spectra) {
+    for (SpectrumPtr& s : spectrumLists[i]->spectra) {
       s->index = idx++;
     }
     
@@ -504,8 +504,8 @@ void MSFileMerger::writeClusterBins(unsigned int batchIdx,
     //msdMerged.instrumentConfigurationPtrs = instrumentConfigurationPtrs_;
 
     std::string partSpecOutFN = getPartFN(spectrumOutFN_, "part" +
-          boost::lexical_cast<std::string>(i) + "_" +
-          boost::lexical_cast<std::string>(batchIdx) + "_tmpfile");
+          std::to_string(i) + "_" +
+          std::to_string(batchIdx) + "_tmpfile");
 
     writeMSData(msdMerged, partSpecOutFN);
   }

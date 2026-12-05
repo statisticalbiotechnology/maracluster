@@ -28,8 +28,7 @@
 #include <iostream>
 #include <fstream>
 
-#include <boost/foreach.hpp>
-#include <boost/unordered/unordered_map.hpp>
+#include <unordered_map>
 
 #include "SparseClustering.h"
 
@@ -61,7 +60,7 @@ class SparsePoisonedClustering : public SparseClustering {
   void doClustering(double cutoff);
   
  protected:  
-  boost::unordered_map<ScanId, bool> isPoisoned_;
+  std::unordered_map<ScanId, bool> isPoisoned_;
   std::vector<PvalueTriplet> pvals_, poisonedEdges_;
   bool edgesLeft_;
   unsigned int mergeCnt_;

@@ -34,20 +34,20 @@ void PeakDistribution::insert(unsigned int bin, double value) {
 }
 
 void PeakDistribution::print() {
-  BOOST_FOREACH(double value, peakDist_) {
+  for (double value : peakDist_) {
     std::cerr << value << " ";
   }
   std::cerr << std::endl;
 }
 
 void PeakDistribution::rescale(double scalingFactor) {
-  BOOST_FOREACH(double & value, peakDist_) {
+  for (double & value : peakDist_) {
     value *= scalingFactor;
   }
 }
 
 void PeakDistribution::setUniform(double prob) {
-  BOOST_FOREACH(double & value, peakDist_) {
+  for (double & value : peakDist_) {
     value = prob;
   }
 }
@@ -57,7 +57,7 @@ double PeakDistribution::getDistance(PeakDistribution& otherDist) {
   double bcCoeff = 0.0;
   unsigned int idx = 0;
   unsigned int maxIdx = peakDist_.size();
-  BOOST_FOREACH (const double value, otherDist.getDistribution()) {
+  for (const double value : otherDist.getDistribution()) {
     if (idx >= maxIdx) break;
     bcCoeff += sqrt(peakDist_[idx] * value);
     //std::cerr << peakDist_[idx] << " " << value << std::endl;
@@ -115,7 +115,7 @@ void PeakDistribution::generateRandSpecBernoulli(std::vector<unsigned int>& peak
   peakBins.clear();
   
   unsigned int numMatches = 0;
-  BOOST_FOREACH (const unsigned int mzBin, targetPeakBins) {
+  for (const unsigned int mzBin : targetPeakBins) {
     if (mzBin >= peakDist_.size()) break;
     //double peakProb = calcPeakProb(peakDist_.at(mzBin), 1, numQueryPeaks);
     double peakProb = peakDist_.at(mzBin);
@@ -159,7 +159,7 @@ void PeakDistribution::readPeakProbabilities(std::string peakProbFN) {
 void PeakDistribution::getPeakProbabilities(const std::vector<unsigned int>& peakBins, const double precMz, 
                                               std::vector<double>& specPeakProbs, const unsigned int numQueryPeaks) {
   specPeakProbs.clear();
-  BOOST_FOREACH (const unsigned int mzBin, peakBins) {
+  for (const unsigned int mzBin : peakBins) {
     unsigned int fracBin = getFracBin(mzBin, precMz);
     double peakProb = calcPeakProb(peakDist_[fracBin], precMz, numQueryPeaks);
     if (peakProb > 1e-10 && peakProb < 0.49) {

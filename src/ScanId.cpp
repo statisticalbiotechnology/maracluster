@@ -30,8 +30,8 @@ std::ostream& operator<<(std::ostream& stream, const ScanId& si) {
 }
 
 std::size_t hash_value(ScanId const& si) {
-  boost::hash<int> hasher;
-  return hasher((si.fileIdx+1) * 1000000 + si.scannr);
+  // same value boost::hash<int> gave: int converted to size_t
+  return static_cast<std::size_t>(static_cast<int>((si.fileIdx+1) * 1000000 + si.scannr));
 }
 
 std::ostream& operator<<(std::ostream& stream, const ScanIdExtended& si) {

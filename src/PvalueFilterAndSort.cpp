@@ -54,7 +54,7 @@ void PvalueFilterAndSort::filterAndSort(const std::vector<std::string>& pvalFNs,
     if (bin % 10 == 0) {
       std::cerr << "Sorting and filtering bin " << bin+1 << "/" << numFiles << " (" << (bin+1)*100/numFiles << "%)" << std::endl;
     }
-    std::string partFileFN = resultFN + "." + boost::lexical_cast<std::string>(bin);
+    std::string partFileFN = resultFN + "." + std::to_string(bin);
     
     filterAndSortSingleFile(partFileFN);
   }
@@ -63,7 +63,7 @@ void PvalueFilterAndSort::filterAndSort(const std::vector<std::string>& pvalFNs,
   
   externalMergeSort(resultFN, numFiles); 
   
-  BOOST_FOREACH (const std::string& pvalFN, pvalFNs) {
+  for (const std::string& pvalFN : pvalFNs) {
     remove(pvalFN.c_str());
   }
   
@@ -101,7 +101,7 @@ int PvalueFilterAndSort::splitByHash(const std::vector<std::string>& pvalFNs,
   buffer.reserve(maxPvalsPerFile_);
   
   long long i = 0;
-  BOOST_FOREACH (const std::string& pvalFN, pvalFNs) {
+  for (const std::string& pvalFN : pvalFNs) {
     if (estimateNumPvals(pvalFN, tsvInput) == 0) continue;
     boost::iostreams::mapped_file mmap(pvalFN, 
             boost::iostreams::mapped_file::readonly);
@@ -162,7 +162,7 @@ void PvalueFilterAndSort::externalMergeSort(const std::string& resultFN, int num
     float maxMinPval = 0.0;
     
     for (int bin = 0; bin < numFiles; ++bin) {
-      std::string partFileFN = resultFN + "." + boost::lexical_cast<std::string>(bin);
+      std::string partFileFN = resultFN + "." + std::to_string(bin);
       if (estimateNumPvals(partFileFN, tsvInput) == 0) continue;
       boost::iostreams::mapped_file mmap(partFileFN, 
             boost::iostreams::mapped_file::readonly);
@@ -197,7 +197,7 @@ void PvalueFilterAndSort::externalMergeSort(const std::string& resultFN, int num
     
     std::vector<PvalueTriplet> pvec;
     int numPvalsToErase = 0;
-    BOOST_FOREACH (PvalueTriplet p, pvecBuffer) {
+    for (PvalueTriplet p : pvecBuffer) {
       if (closedFiles.size() == numFiles || p.pval <= maxMinPval) {
         pvec.push_back(p);
         ++numPvalsToErase;
@@ -220,7 +220,7 @@ void PvalueFilterAndSort::externalMergeSort(const std::string& resultFN, int num
   }
   
   for (int bin = 0; bin < numFiles; ++bin) {
-    std::string partFileFN = resultFN + "." + boost::lexical_cast<std::string>(bin);
+    std::string partFileFN = resultFN + "." + std::to_string(bin);
     remove(partFileFN.c_str());
   }
 }
@@ -230,7 +230,7 @@ void PvalueFilterAndSort::writeBufferToPartFiles(
     const std::string& resultFN) {
   std::vector< std::vector<PvalueTriplet> > hashBins(numFiles);
   
-  BOOST_FOREACH (PvalueTriplet& t, buffer) {
+  for (PvalueTriplet& t : buffer) {
     // TODO: this function might not work correctly
     int hashBin = ((t.scannr1.scannr % numFiles) + (t.scannr2.scannr % numFiles)) % numFiles;
     hashBins[hashBin].push_back(t);
@@ -240,9 +240,9 @@ void PvalueFilterAndSort::writeBufferToPartFiles(
   
   int j = 0;
   typedef std::vector<PvalueTriplet> PvalTripletVector;
-  BOOST_FOREACH (PvalTripletVector& pvec, hashBins) {
+  for (PvalTripletVector& pvec : hashBins) {
     if (pvec.size() > 0) {
-      std::string partFileFN = resultFN + "." + boost::lexical_cast<std::string>(j);
+      std::string partFileFN = resultFN + "." + std::to_string(j);
       bool append = true;
       BinaryInterface::write<PvalueTriplet>(pvec, partFileFN, append);
     }
@@ -254,7 +254,7 @@ void PvalueFilterAndSort::writeBufferToPartFiles(
 
 long long PvalueFilterAndSort::estimateNumPvals(const std::vector<std::string>& pvalFNs, bool tsvInput) {
   long long acc = 0;
-  BOOST_FOREACH (const std::string& pvalFN, pvalFNs) {
+  for (const std::string& pvalFN : pvalFNs) {
     acc += estimateNumPvals(pvalFN, tsvInput);
   }
   return acc;
@@ -332,7 +332,7 @@ void PvalueFilterAndSort::convertBinaryPvalToTsv(std::string& binaryPvalFN,
 
 void PvalueFilterAndSort::writePvalsTsv(std::ofstream& outfile, std::vector<PvalueTriplet>& pvec) {
   if (outfile.is_open()) {
-    BOOST_FOREACH (PvalueTriplet& t, pvec) {
+    for (PvalueTriplet& t : pvec) {
       outfile << t << "\n";
     }
   }
