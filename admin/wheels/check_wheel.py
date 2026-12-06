@@ -2,7 +2,8 @@
 """Checks of the binaries-only wheel (pyproject.toml).
 
   check_wheel.py --wheel <file.whl>...
-      The contents of each wheel: the launcher package with bin/maracluster,
+      The contents of each wheel: the launcher package with bin/maracluster
+      (on Windows with the MSVC runtime DLLs),
       the console command and a platform tag that is not tied to a Python
       version.
 
@@ -52,7 +53,12 @@ def check_wheel(path):
                      for info in wheel.infolist())
     if "maracluster = %s:maracluster" % PACKAGE not in scripts:
         fail("%s: no console command maracluster" % name)
-    for member in (PACKAGE + "/__init__.py", binary):
+    required = [PACKAGE + "/__init__.py", binary]
+    if windows:
+        # maracluster.exe needs the OpenMP and C++ runtime of MSVC
+        required += ["%s/bin/%s" % (PACKAGE, dll)
+                     for dll in ("vcomp140.dll", "vcruntime140.dll", "msvcp140.dll")]
+    for member in required:
         if member not in names:
             fail("%s: %s is missing" % (name, member))
     if not windows and not modes[binary] & 0o111:

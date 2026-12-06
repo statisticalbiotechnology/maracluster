@@ -23,11 +23,6 @@ set BOOST_BASE=boost_1_86_0
 set ZLIB_BASE=zlib-1.2.3
 
 
-::: Qt
-set QT_BASE=qtbase-opensource-src-5.9.9
-set QT_URL=https://download.qt.io/archive/qt/5.9/5.9.9/submodules/%QT_BASE%.zip
-set JOM_URL=http://download.qt.io/official_releases/jom/jom_1_1_3.zip
-
 ::: NSIS (note the additional %%% before %20 to prevent interpretation as a variable)
 set NSIS_URL=https://sourceforge.net/projects/nsis/files/NSIS%%%%203/3.11/nsis-3.11-setup.exe/download
 

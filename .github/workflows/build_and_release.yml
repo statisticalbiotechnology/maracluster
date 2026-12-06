@@ -67,7 +67,7 @@ jobs:
           my_build/tools/pwiz_successful.txt
         key: pwiz-${{ matrix.name }}-${{ hashFiles('admin/builders/install_proteowizard.sh') }}
     - name: configure_and_make
-      run: ./admin/builders/${{ matrix.builder }} -s `pwd`/.. -r `pwd`/my_rel -b `pwd`/my_build -g
+      run: ./admin/builders/${{ matrix.builder }} -s `pwd`/.. -r `pwd`/my_rel -b `pwd`/my_build
 # Skip tests for now
 #    - name: test
 #      run: cd ../my_build/maracluster && sudo make install && make test ARGS="-V"
@@ -109,7 +109,7 @@ jobs:
         CD ..
         SET src_dir=%cd%
         ECHO %src_dir%
-        CALL maracluster\admin\builders\nativew64_build.bat -s %src_dir% -r %base_dir%\my_rel -b %base_dir%\my_build -g
+        CALL maracluster\admin\builders\nativew64_build.bat -s %src_dir% -r %base_dir%\my_rel -b %base_dir%\my_build
     - name: Upload packages
       uses: actions/upload-artifact@v4
       with:
