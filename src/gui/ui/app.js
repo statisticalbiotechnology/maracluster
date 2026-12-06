@@ -41,7 +41,7 @@ function renderField(o) {
   let control;
   switch (o.type) {
     case "file-list": {
-      const list = el("select", { id, multiple: true, size: 8, className: "file-list" });
+      const list = el("select", { id, multiple: true, size: 4, className: "file-list" });
       const add = el("button", { type: "button" }, "Add files…");
       const remove = el("button", { type: "button" }, "Remove selected");
       add.onclick = async () => {
@@ -87,7 +87,7 @@ function renderField(o) {
     default:
       throw new Error("options.json: unknown type " + o.type + " for " + o.flag);
   }
-  return el("div", { className: "field" }, label, control);
+  return el("div", { className: o.type === "file-list" ? "field field-grow" : "field" }, label, control);
 }
 
 function getValues() {
