@@ -1,8 +1,8 @@
 """Starts the maracluster executable that the wheel bundles.
 
 The wheel holds the binary of the CMake build in the bin directory of this
-package (see pyproject.toml). The console command "maracluster" calls the
-function of the same name below. There is no Python API: it passes the
+package (see admin/wheels/make_wheel.py). The console command "maracluster"
+calls the function of the same name below. There is no Python API: it passes the
 command line on and ends with the exit status of the program.
 """
 
