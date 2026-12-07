@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "app": {
+    "name": "MaRaCluster",
+    "package_name": "maracluster-gui",
+    "identifier": "org.statisticalbiotechnology.maracluster",
+    "executable": "maracluster",
+    "prefix_args": [
+      "batch"
+    ],
+    "description": "Clustering of fragment spectra",
+    "homepage": "https://github.com/statisticalbiotechnology/maracluster",
+    "publisher": "Matthew The",
+    "license": "Apache-2.0",
+    "linux_depends": {
+      "deb": [
+        "libgomp1"
+      ],
+      "rpm": [
+        "libgomp"
+      ]
+    },
+    "params_file_name": "maracluster_params.txt",
+    "log_file_name": "maracluster.log",
+    "extra_placeholder": "e.g. --lib \"/path/my library.mgf\"",
+    "footer_html": "Please cite: \"MaRaCluster: A Fragment Rarity Metric for Clustering Fragment Spectra in Shotgun Proteomics\", <a href=\"https://doi.org/10.1021/acs.jproteome.5b00749\">doi:10.1021/acs.jproteome.5b00749</a>",
+    "help_html": [
+      "<ol>",
+      "<li>Add spectrum files (mzML, ms2 or mgf) with <em>Add files…</em>. To remove files, select them (Ctrl/Shift for several) and press <em>Remove selected</em>.</li>",
+      "<li>Choose an output folder; you need write permission there. It is created if it does not exist.</li>",
+      "<li>Set the log10(p-value) threshold. The default of -10 works for most use cases; higher values (e.g. -5) give larger clusters, lower values (e.g. -15) smaller ones.</li>",
+      "<li>Set the precursor tolerance. 20 ppm suits high-resolution MS1 data; for low-resolution data switch the unit to Da, e.g. 5 Da.</li>",
+      "<li>(optional) Choose a file to write the consensus spectra to (mzML, ms2 or mgf).</li>",
+      "<li>(optional) Change advanced options, or add any other parameter from <code>maracluster --help</code> under <em>Extra command line parameters</em>. Hover over ⓘ for what an option does.</li>",
+      "<li>Press <em>Run MaRaCluster</em>.</li>",
+      "</ol>",
+      "<p>The log on the right shows the command and MaRaCluster&#39;s output; a successful run ends with \"MaRaCluster finished successfully\". Press <em>Stop MaRaCluster</em> to stop a run.</p>",
+      "<p><em>Save parameters…</em> writes the command line to a file that <em>Open parameters…</em> reads back, together with the list of spectrum files.</p>",
+      "<p>N.B.: MaRaCluster reuses intermediate files that earlier runs left in the output folder; to start completely fresh, empty the output folder.</p>",
+      "<p>Please report problems on <a href=\"https://github.com/statisticalbiotechnology/maracluster/issues\">GitHub</a>.</p>"
+    ]
+  },
+  "options": [
+    {"flag":"--batch","type":"file-list","section":"main","required":true,"label":"Spectrum files","extensions":["mzML","ms2","mgf"],"help":"Spectrum files to cluster (mzML, ms2 or mgf). Their paths are written to file_list.txt in the output folder, which is passed as --batch.","pass":"file","pass_file":"file_list.txt","pass_file_dir":"--output-folder"},
+    {"flag":"--output-folder","type":"folder","section":"main","required":true,"label":"Output folder","help":"Writable folder for the output files; it is created if missing. MaRaCluster reuses intermediate files from earlier runs in this folder: empty it to start fresh."},
+    {"flag":"--pvalThreshold","type":"number","section":"main","label":"log10(p-value) threshold","min":-100,"max":0,"step":0.5,"default":-10,"help":"-10 works for most use cases. Higher values (e.g. -5) give larger clusters, lower values (e.g. -15) smaller clusters."},
+    {"flag":"--precursorTolerance","type":"number-unit","section":"main","label":"Precursor tolerance","min":0,"max":1000,"step":1,"default":20,"units":["ppm","Da"],"help":"20 ppm suits high-resolution MS1 data. For low-resolution MS1 data switch to Da, e.g. 5 Da."},
+    {"flag":"--specOut","type":"save-file","section":"main","label":"Consensus spectra file (optional)","extensions":["mzML","ms2","mgf"],"help":"File to write the consensus spectra to (mzML, ms2 or mgf). Leave empty to skip consensus spectra."},
+    {"flag":"--clusterThresholds","type":"text","section":"advanced","label":"Cluster thresholds","placeholder":"-30.0,-25.0,-20.0,-15.0,-10.0,-5.0","help":"Comma separated log10(p-value) thresholds at which to write cluster files."},
+    {"flag":"--prefix","type":"text","section":"advanced","label":"Output prefix","placeholder":"MaRaCluster","help":"Output files are named e.g. <prefix>.clusters_p10.tsv."},
+    {"flag":"--dat-folder","type":"folder","section":"advanced","label":"Dat folder","placeholder":"<output folder>/dat_files","help":"Writable folder for converted .dat binary files; reuse it to skip converting the same spectrum files again."},
+    {"flag":"--verbatim","type":"number","section":"advanced","label":"Verbosity","min":0,"max":5,"step":1,"placeholder":"3","help":"Amount of log output, from 0 (lowest) to 5 (highest)."},
+    {"flag":"--minClusterSize","type":"number","section":"advanced","label":"Min. cluster size for consensus","min":1,"step":1,"placeholder":"1","help":"Minimum size of a cluster to produce a consensus spectrum for it."},
+    {"flag":"--chargeUncertainty","type":"number","section":"advanced","label":"Charge uncertainty","min":0,"step":1,"placeholder":"0","help":"If 1, a spectrum with precursor charge C is also compared as charge C-1 and C+1."},
+    {"flag":"--consensusMethod","type":"select","section":"advanced","label":"Consensus method","choices":["thomson","ppm"],"placeholder":"thomson","help":"thomson: merge peaks within a fixed number of Thomson (MS-Cluster). ppm: group peaks within a fixed number of ppm, never joining two peaks of the same spectrum; suits high-resolution fragment spectra."},
+    {"flag":"--consensusPpmSigma","type":"number","section":"advanced","label":"Consensus ppm sigma","min":0,"step":0.1,"placeholder":"2.0","help":"Fragment m/z scatter between two spectra of a cluster, in ppm. Only used with consensus method ppm."},
+    {"flag":"--consensusMaxPeaks","type":"number","section":"advanced","label":"Consensus max. peaks","min":0,"step":1,"placeholder":"160","help":"Number of most intense peaks to keep in a consensus spectrum, 0 keeps all. Only used with consensus method ppm."},
+    {"flag":"--addSpecIds","type":"checkbox","section":"advanced","label":"Add spectrum ids to cluster files","help":"Add a column with the spectrum id/title to the cluster file output."},
+    {"flag":"--splitMassChargeStates","type":"checkbox","section":"advanced","label":"Split charge states in consensus output","help":"Write a separate copy of a consensus spectrum per charge state, for formats (e.g. mgf) and tools (e.g. MS-GF+) without multiple charge states per peak list. Default: auto-detect from the output format."}
+  ]
+}
