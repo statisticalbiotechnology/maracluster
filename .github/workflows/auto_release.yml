@@ -1,0 +1,14 @@
+name: Auto Release
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  release:
+    uses: matthewthe/release-workflows/.github/workflows/auto_release.yml@v1
+    with:
+      changelog: ChangeLog
+    secrets:
+      PAT: ${{ secrets.PAT }}  # the tag push must trigger build_and_release.yml
