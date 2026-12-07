@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks of the binaries-only wheel (pyproject.toml).
+"""Checks of the binaries-only wheel (admin/wheels/make_wheel.py).
 
   check_wheel.py --wheel <file.whl>...
       The contents of each wheel: the launcher package with bin/maracluster
